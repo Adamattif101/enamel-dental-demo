@@ -1,0 +1,1932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Enamel — AI Operations Platform for Dental Practices</title>
+<style>
+  :root{
+    --bg:#eef2f7;
+    --surface:#ffffff;
+    --surface-2:#f7fafc;
+    --ink:#0f2438;
+    --ink-soft:#5b6b7c;
+    --ink-faint:#90a0b0;
+    --line:#e6ecf3;
+    --primary:#10b0bd;
+    --primary-deep:#0b8b96;
+    --primary-wash:#e6f7f8;
+    --accent:#6366f1;
+    --accent-wash:#eef0ff;
+    --good:#16a34a;
+    --good-wash:#e8f7ee;
+    --warn:#f59e0b;
+    --warn-wash:#fdf3e3;
+    --bad:#ef4444;
+    --bad-wash:#fdeceb;
+    --money:#0e9f6e;
+    --nav-bg:#0c2233;
+    --nav-bg-2:#0a2c3d;
+    --shadow:0 1px 2px rgba(15,36,56,.06), 0 8px 24px rgba(15,36,56,.06);
+    --shadow-lg:0 12px 40px rgba(15,36,56,.18);
+    --radius:16px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"Apple Color Emoji",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--font);
+    background:var(--bg);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    display:flex;
+    overflow:hidden;
+  }
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#cfd9e4;border-radius:20px;border:2px solid transparent;background-clip:content-box}
+  ::-webkit-scrollbar-track{background:transparent}
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    width:248px;flex-shrink:0;height:100vh;
+    background:linear-gradient(180deg,var(--nav-bg),var(--nav-bg-2));
+    color:#cfe2ec;display:flex;flex-direction:column;padding:20px 14px;overflow-y:auto;
+  }
+  .brand{display:flex;align-items:center;gap:11px;padding:6px 8px 22px}
+  .brand .logo{width:38px;height:38px;border-radius:11px;
+    background:linear-gradient(135deg,var(--primary),#3dd6c4);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    box-shadow:0 6px 16px rgba(16,176,189,.45)}
+  .brand .name{font-size:20px;font-weight:700;color:#fff;letter-spacing:-.3px}
+  .brand .name span{color:var(--primary)}
+  .brand .tag{font-size:10.5px;color:#7da0b3;letter-spacing:.6px;text-transform:uppercase;margin-top:1px}
+
+  .nav-group-label{font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:#5f8195;
+    padding:14px 12px 7px;font-weight:600}
+  .nav-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:11px;
+    cursor:pointer;color:#aecadb;font-size:14px;font-weight:500;position:relative;transition:.15s;margin-bottom:2px}
+  .nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+  .nav-item.active{background:linear-gradient(135deg,rgba(16,176,189,.22),rgba(16,176,189,.08));color:#fff}
+  .nav-item.active::before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:4px;
+    background:var(--primary);border-radius:0 4px 4px 0}
+  .nav-item svg{width:19px;height:19px;flex-shrink:0;opacity:.92}
+  .nav-item .badge{margin-left:auto;background:var(--primary);color:#04222a;font-size:11px;
+    font-weight:700;padding:1px 7px;border-radius:10px}
+
+  .nav-foot{margin-top:auto;padding:12px;border-top:1px solid rgba(255,255,255,.08)}
+  .practice-card{display:flex;align-items:center;gap:10px;padding:8px;border-radius:11px;background:rgba(255,255,255,.05)}
+  .practice-card .ava{width:34px;height:34px;border-radius:9px;background:#13405a;display:flex;align-items:center;
+    justify-content:center;font-weight:700;color:#7fd9e0;font-size:13px;flex-shrink:0}
+  .practice-card .pname{font-size:12.5px;color:#fff;font-weight:600;line-height:1.25}
+  .practice-card .prole{font-size:11px;color:#7da0b3}
+
+  /* ---------- Main ---------- */
+  .main{flex:1;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+  .topbar{position:sticky;top:0;z-index:20;background:rgba(238,242,247,.85);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);padding:16px 30px;display:flex;align-items:center;gap:18px}
+  .topbar h1{font-size:20px;font-weight:700;letter-spacing:-.3px}
+  .topbar .sub{font-size:13px;color:var(--ink-soft);margin-top:2px}
+  .ai-pill{display:inline-flex;align-items:center;gap:7px;background:var(--good-wash);color:#0c7a3e;
+    font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:30px;border:1px solid #c5ebd3}
+  .ai-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:0 0 0 0 rgba(22,163,74,.5);
+    animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(22,163,74,.45)}70%{box-shadow:0 0 0 7px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
+  .spacer{flex:1}
+  .btn{border:none;cursor:pointer;font-family:var(--font);font-weight:600;font-size:13.5px;border-radius:11px;
+    padding:10px 16px;display:inline-flex;align-items:center;gap:8px;transition:.15s}
+  .btn-primary{background:var(--primary);color:#fff;box-shadow:0 6px 16px rgba(16,176,189,.32)}
+  .btn-primary:hover{background:var(--primary-deep);transform:translateY(-1px)}
+  .btn-ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+  .btn-ghost:hover{border-color:#cdd9e6}
+  .demo-flag{font-size:10.5px;font-weight:700;letter-spacing:.7px;color:#9a6b00;background:#fff2d2;
+    border:1px solid #f3dd9e;padding:4px 9px;border-radius:7px}
+
+  .view{padding:26px 30px 60px;display:none;animation:fade .35s ease}
+  .view.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .grid{display:grid;gap:18px}
+  .cols-4{grid-template-columns:repeat(4,1fr)}
+  .cols-3{grid-template-columns:repeat(3,1fr)}
+  .cols-2{grid-template-columns:1.6fr 1fr}
+  @media(max-width:1180px){.cols-4{grid-template-columns:repeat(2,1fr)}.cols-2{grid-template-columns:1fr}}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .card-pad{padding:20px}
+  .card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .card-head h3{font-size:15px;font-weight:700}
+  .card-head .link{font-size:12.5px;color:var(--primary-deep);font-weight:600;cursor:pointer}
+  .card-head .link:hover{text-decoration:underline}
+
+  /* KPI */
+  .kpi{padding:18px 18px 16px}
+  .kpi .ico{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+  .kpi .ico svg{width:20px;height:20px}
+  .kpi .label{font-size:12.5px;color:var(--ink-soft);font-weight:500}
+  .kpi .val{font-size:28px;font-weight:750;letter-spacing:-.5px;margin:3px 0 6px}
+  .kpi .delta{font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:4px}
+  .delta.up{color:var(--good)} .delta.down{color:var(--bad)} .delta.neutral{color:var(--ink-soft)}
+  .delta .arrow{font-size:11px}
+  .tint-money{background:var(--good-wash);color:var(--money)}
+  .tint-primary{background:var(--primary-wash);color:var(--primary-deep)}
+  .tint-accent{background:var(--accent-wash);color:var(--accent)}
+  .tint-warn{background:var(--warn-wash);color:#b9770a}
+
+  /* activity feed */
+  .feed{max-height:430px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+  .feed-item{display:flex;gap:12px;padding:11px 8px;border-radius:10px;transition:.2s}
+  .feed-item:hover{background:var(--surface-2)}
+  .feed-item.new{animation:slidein .5s ease}
+  @keyframes slidein{from{opacity:0;transform:translateX(-10px);background:var(--primary-wash)}to{opacity:1;transform:none}}
+  .feed-dot{width:30px;height:30px;border-radius:9px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+  .feed-dot svg{width:15px;height:15px}
+  .feed-txt{font-size:13px;line-height:1.4;color:var(--ink)}
+  .feed-txt b{font-weight:650}
+  .feed-time{font-size:11.5px;color:var(--ink-faint);margin-top:2px}
+
+  /* bar chart */
+  .bars{display:flex;align-items:flex-end;gap:14px;height:180px;padding-top:10px}
+  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+  .bar{width:100%;max-width:46px;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#3dd6c4,var(--primary));
+    transition:height 1s cubic-bezier(.2,.7,.3,1);position:relative}
+  .bar.ghost{background:#e1e9f1}
+  .bar:hover .bar-val{opacity:1;transform:translateY(-4px)}
+  .bar-val{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:11.5px;font-weight:700;
+    color:var(--ink);opacity:0;transition:.2s;white-space:nowrap}
+  .bar.cur .bar-val{opacity:1}
+  .bar-label{font-size:11.5px;color:var(--ink-soft);font-weight:500}
+
+  /* gauge */
+  .gauge-wrap{display:flex;align-items:center;gap:22px}
+  .gauge{position:relative;width:130px;height:130px;flex-shrink:0}
+  .gauge .pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .gauge .pct b{font-size:26px;font-weight:750}
+  .gauge .pct span{font-size:11px;color:var(--ink-soft)}
+
+  /* lists / tables */
+  .list-row{display:flex;align-items:center;gap:14px;padding:13px 6px;border-bottom:1px solid var(--line)}
+  .list-row:last-child{border-bottom:none}
+  .list-row.click{cursor:pointer;border-radius:10px;padding-left:10px;padding-right:10px}
+  .list-row.click:hover{background:var(--surface-2)}
+  .ava-circ{width:38px;height:38px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+    font-weight:650;font-size:13px;color:#fff}
+  .row-main{flex:1;min-width:0}
+  .row-name{font-size:14px;font-weight:600}
+  .row-sub{font-size:12.5px;color:var(--ink-soft);margin-top:1px}
+  .row-right{text-align:right;flex-shrink:0}
+  .money{color:var(--money);font-weight:700}
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:20px;white-space:nowrap}
+  .chip-good{background:var(--good-wash);color:#0c7a3e}
+  .chip-warn{background:var(--warn-wash);color:#b9770a}
+  .chip-bad{background:var(--bad-wash);color:#c0362c}
+  .chip-primary{background:var(--primary-wash);color:var(--primary-deep)}
+  .chip-accent{background:var(--accent-wash);color:#4f46e5}
+  .chip-grey{background:#eef2f6;color:var(--ink-soft)}
+  .risk-dot{width:8px;height:8px;border-radius:50%}
+
+  /* funnel */
+  .funnel{display:flex;flex-direction:column;gap:10px}
+  .funnel-step{display:flex;align-items:center;gap:14px}
+  .funnel-bar{height:42px;border-radius:10px;display:flex;align-items:center;padding:0 14px;color:#fff;
+    font-weight:650;font-size:13.5px;min-width:90px;transition:width 1s cubic-bezier(.2,.7,.3,1)}
+  .funnel-meta{font-size:13px;color:var(--ink-soft)}
+  .funnel-meta b{color:var(--ink)}
+
+  .seg{display:flex;flex-direction:column;gap:12px}
+  .seg-row{display:flex;align-items:center;gap:14px;padding:14px;border-radius:13px;border:1px solid var(--line)}
+  .seg-bar-track{flex:1;height:9px;border-radius:6px;background:#eef2f6;overflow:hidden}
+  .seg-bar-fill{height:100%;border-radius:6px}
+
+  .mini-stat{display:flex;flex-direction:column;gap:3px}
+  .mini-stat .v{font-size:22px;font-weight:750;letter-spacing:-.4px}
+  .mini-stat .l{font-size:12px;color:var(--ink-soft)}
+
+  /* integration toggles */
+  .integ{display:flex;align-items:center;gap:14px;padding:15px 16px;border:1px solid var(--line);border-radius:13px;margin-bottom:12px}
+  .integ .ii{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:700}
+  .toggle{width:46px;height:26px;border-radius:20px;background:var(--good);position:relative;cursor:pointer;flex-shrink:0;transition:.2s}
+  .toggle::after{content:"";position:absolute;top:3px;left:23px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .toggle.off{background:#cdd6e0}
+  .toggle.off::after{left:3px}
+
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(12,34,51,.55);backdrop-filter:blur(3px);z-index:100;
+    display:none;align-items:center;justify-content:center;padding:24px}
+  .overlay.open{display:flex;animation:fade .2s}
+  .modal{background:var(--surface);border-radius:20px;max-width:520px;width:100%;max-height:88vh;overflow-y:auto;
+    box-shadow:var(--shadow-lg);animation:pop .25s cubic-bezier(.2,.8,.3,1)}
+  @keyframes pop{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+  .modal-head{padding:20px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:13px;position:sticky;top:0;background:var(--surface);border-radius:20px 20px 0 0}
+  .modal-head h3{font-size:16px;font-weight:700}
+  .modal-head .x{margin-left:auto;cursor:pointer;width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--ink-soft)}
+  .modal-head .x:hover{background:var(--surface-2)}
+  .modal-body{padding:22px}
+
+  /* chat bubbles */
+  .chat{display:flex;flex-direction:column;gap:10px;margin:6px 0 4px}
+  .bubble{max-width:80%;padding:10px 13px;border-radius:14px;font-size:13.5px;line-height:1.45}
+  .bubble.them{background:var(--surface-2);border:1px solid var(--line);border-bottom-left-radius:4px;align-self:flex-start}
+  .bubble.us{background:var(--primary);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+  .bubble .who{font-size:10.5px;font-weight:700;opacity:.7;margin-bottom:3px;letter-spacing:.3px}
+  .result-box{margin-top:16px;background:var(--good-wash);border:1px solid #c5ebd3;border-radius:13px;padding:14px 16px;
+    display:flex;align-items:center;gap:12px}
+  .result-box .v{font-size:20px;font-weight:750;color:#0c7a3e}
+  .result-box .l{font-size:12.5px;color:#0c7a3e}
+
+  .timeline{position:relative;padding-left:24px}
+  .timeline::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--line)}
+  .tl-item{position:relative;padding:0 0 18px}
+  .tl-item:last-child{padding-bottom:0}
+  .tl-item::before{content:"";position:absolute;left:-21px;top:3px;width:14px;height:14px;border-radius:50%;
+    background:#fff;border:3px solid var(--primary)}
+  .tl-item.done::before{background:var(--primary)}
+  .tl-item.pending::before{border-color:#cdd6e0}
+  .tl-t{font-size:13.5px;font-weight:600}
+  .tl-s{font-size:12.5px;color:var(--ink-soft);margin-top:2px}
+
+  .note{font-size:12px;color:var(--ink-faint);text-align:center;padding:24px 0 8px}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:900px){.twocol{grid-template-columns:1fr}}
+  .insight{background:linear-gradient(135deg,#0c2233,#0e3a4a);color:#dff1f5;border-radius:var(--radius);padding:20px 22px;
+    display:flex;gap:16px;align-items:flex-start}
+  .insight .spark{width:40px;height:40px;border-radius:11px;background:rgba(16,176,189,.25);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .insight h4{font-size:14.5px;font-weight:700;color:#fff;margin-bottom:4px}
+  .insight p{font-size:13px;line-height:1.5;color:#a9cdda}
+  .insight .cta{margin-top:10px;background:var(--primary);color:#fff;border:none;padding:8px 14px;border-radius:9px;font-weight:600;font-size:12.5px;cursor:pointer}
+
+  /* ---------- Practice Copilot ---------- */
+  .cop{display:flex;flex-direction:column;height:calc(100vh - 270px);min-height:420px}
+  .cop-feed{flex:1;overflow-y:auto;padding:4px 2px 12px;display:flex;flex-direction:column;gap:14px}
+  .cop-msg{display:flex;gap:11px;max-width:90%}
+  .cop-msg.user{align-self:flex-end;flex-direction:row-reverse}
+  .cop-ava{width:30px;height:30px;border-radius:9px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+  .cop-ava.ai{background:linear-gradient(135deg,var(--primary),#3dd6c4)}
+  .cop-ava.me{background:#13405a;color:#fff;font-size:10px;font-weight:700}
+  .cop-bubble{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px 15px;font-size:13.5px;line-height:1.5;box-shadow:var(--shadow)}
+  .cop-msg.user .cop-bubble{background:var(--primary);color:#fff;border:none}
+  .cop-bubble h5{font-size:13.5px;font-weight:700;margin-bottom:8px}
+  .cop-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+  .cop-row:first-of-type{border-top:none}
+  .cop-row .b{font-weight:700}
+  .cop-mini{display:inline-block;background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:1px 7px;font-size:12px;font-weight:700;color:var(--money)}
+  .suggest{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .suggest .s{background:var(--primary-wash);color:var(--primary-deep);border:1px solid #bfe9ec;border-radius:20px;padding:8px 13px;font-size:12.5px;font-weight:600;cursor:pointer;transition:.15s}
+  .suggest .s:hover{background:var(--primary);color:#fff}
+  .cop-input{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--surface);border-radius:13px;padding:8px 8px 8px 14px;margin-top:12px}
+  .cop-input input{flex:1;border:none;outline:none;font-family:var(--font);font-size:14px;color:var(--ink);background:transparent}
+  .typing{display:flex;gap:5px;padding:5px 2px}
+  .typing span{width:7px;height:7px;border-radius:50%;background:var(--ink-faint);animation:blink 1.2s infinite}
+  .typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,60%,100%{opacity:.25}30%{opacity:1}}
+
+  /* ---------- Smart Visit pipeline ---------- */
+  .pipe{display:flex;align-items:flex-start;margin:10px 0 2px;overflow-x:auto;padding-bottom:6px}
+  .pipe-node{display:flex;flex-direction:column;align-items:center;gap:9px;flex:1;min-width:92px;opacity:.4;transition:.4s}
+  .pipe-node.active,.pipe-node.done{opacity:1}
+  .pipe-ic{width:48px;height:48px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink-soft);transition:.4s}
+  .pipe-node.active .pipe-ic{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 8px 18px rgba(16,176,189,.4);transform:scale(1.1)}
+  .pipe-node.done .pipe-ic{background:var(--good-wash);border-color:#c5ebd3;color:var(--good)}
+  .pipe-ic svg{width:23px;height:23px}
+  .pipe-lbl{font-size:11.5px;font-weight:600;text-align:center;color:var(--ink);max-width:84px}
+  .pipe-line{height:2px;flex:0 0 16px;background:var(--line);margin-top:23px;transition:.4s}
+  .pipe-line.done{background:var(--primary)}
+  .artifact{opacity:0;transform:translateY(12px);transition:.55s;border-left:3px solid var(--primary)}
+  .artifact.show{opacity:1;transform:none}
+  .art-tag{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--primary-deep);margin-bottom:10px}
+  .code-note{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:1.65;color:var(--ink);background:var(--surface-2);border-radius:10px;padding:13px 15px;white-space:pre-wrap}
+  .li-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+  .li-row:last-child{border-bottom:none}
+  .li-tot{display:flex;justify-content:space-between;padding-top:11px;margin-top:3px;border-top:2px solid var(--line);font-weight:750;font-size:15.5px}
+
+  /* ---------- Patient 360 ---------- */
+  .p360{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start}
+  @media(max-width:980px){.p360{grid-template-columns:1fr}}
+  .p360-item{display:flex;align-items:center;gap:12px;padding:10px 11px;border-radius:12px;cursor:pointer;transition:.15s;border:1px solid transparent}
+  .p360-item:hover{background:var(--surface-2)}
+  .p360-item.sel{background:var(--primary-wash);border-color:#bfe9ec}
+  .p360-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:4px}
+  .p360-head .big{width:58px;height:58px;border-radius:16px;font-size:20px}
+  .stat-strip{display:flex;border:1px solid var(--line);border-radius:13px;overflow:hidden;margin:16px 0}
+  .stat-cell{flex:1;padding:13px 14px;border-right:1px solid var(--line)}
+  .stat-cell:last-child{border-right:none}
+  .stat-cell .v{font-size:17px;font-weight:750}
+  .stat-cell .l{font-size:11px;color:var(--ink-soft);margin-top:2px}
+  .search-box{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:11px;padding:9px 12px;margin-bottom:12px;color:var(--ink-faint)}
+  .search-box input{border:none;outline:none;flex:1;font-family:var(--font);font-size:13.5px;background:transparent;color:var(--ink)}
+
+  /* ---------- Billing ---------- */
+  .uda-bar{height:12px;border-radius:8px;background:#eef2f6;overflow:hidden;margin-top:10px}
+  .uda-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,#3dd6c4,var(--primary));width:0;transition:width 1.1s cubic-bezier(.2,.7,.3,1)}
+
+  /* ---------- Patient Concierge ---------- */
+  .phone{width:298px;margin:0 auto;border-radius:36px;background:#0c2233;padding:11px;box-shadow:var(--shadow-lg)}
+  .phone-notch{height:18px;display:flex;justify-content:center}
+  .phone-notch::after{content:"";width:120px;height:18px;background:#0c2233;border-radius:0 0 14px 14px}
+  .phone-screen{background:#ece5dd;border-radius:26px;overflow:hidden;height:516px;display:flex;flex-direction:column}
+  .wa-head{background:#075e54;color:#fff;padding:11px 13px;display:flex;align-items:center;gap:10px}
+  .wa-ava{width:34px;height:34px;border-radius:50%;background:#0a7d70;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+  .wa-name{font-weight:650;font-size:14px;line-height:1.2}
+  .wa-on{font-size:11px;opacity:.85}
+  .wa-body{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px}
+  .wa-msg{max-width:84%;padding:8px 11px;border-radius:11px;font-size:13px;line-height:1.45;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+  .wa-them{background:#fff;align-self:flex-start;border-top-left-radius:3px}
+  .wa-us{background:#dcf8c6;align-self:flex-end;border-top-right-radius:3px}
+  .wa-day{align-self:center;background:rgba(12,34,51,.07);color:#5b6b7c;font-size:10.5px;font-weight:700;padding:3px 11px;border-radius:11px;margin:5px 0}
+  .wa-foot{background:#f0f0f0;padding:9px 11px;display:flex;align-items:center;gap:9px;color:#8b96a0}
+  .wa-in{flex:1;background:#fff;border-radius:18px;padding:8px 13px;font-size:13px}
+  .lang-pills{display:flex;flex-wrap:wrap;gap:8px}
+  .lang-pills .lang{border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:8px 13px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
+  .lang-pills .lang:hover{border-color:#bfe9ec}
+  .lang-pills .lang.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+  /* ---------- Autonomy dial ---------- */
+  .dial{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex-shrink:0}
+  .dial .lvl{padding:6px 9px;font-size:11px;font-weight:700;cursor:pointer;color:var(--ink-soft);background:var(--surface);border-right:1px solid var(--line);transition:.12s;white-space:nowrap}
+  .dial .lvl:last-child{border-right:none}
+  .dial .lvl:hover{background:var(--surface-2)}
+  .dial .lvl.on{background:var(--primary);color:#fff}
+
+  /* ---------- Guided demo tour ---------- */
+  .tour-bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:min(700px,calc(100vw - 60px));
+    background:linear-gradient(135deg,#0c2233,#0e3a4a);color:#fff;border-radius:16px;box-shadow:var(--shadow-lg);
+    z-index:90;display:none;overflow:hidden}
+  .tour-bar.show{display:block;animation:pop .3s cubic-bezier(.2,.8,.3,1)}
+  .tour-prog{height:4px;background:rgba(255,255,255,.14)}
+  .tour-prog-fill{height:100%;width:0;background:linear-gradient(90deg,#3dd6c4,var(--primary))}
+  .tour-row{display:flex;align-items:center;gap:15px;padding:13px 15px}
+  .tour-step{font-size:12px;font-weight:800;color:#7fe3ec;background:rgba(16,176,189,.18);border-radius:8px;padding:7px 10px;white-space:nowrap;letter-spacing:.4px}
+  .tour-txt{flex:1;min-width:0;font-size:13px;line-height:1.42}
+  .tour-txt b{display:block;font-size:14.5px;font-weight:700;margin-bottom:1px}
+  .tour-txt span{color:#a9cdda}
+  .tour-ctrl{display:flex;gap:6px;flex-shrink:0}
+  .tour-ctrl button{width:34px;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);
+    color:#fff;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:.15s}
+  .tour-ctrl button:hover{background:rgba(255,255,255,.16)}
+
+  /* ---------- Digital Twin ---------- */
+  input[type=range].tw{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;background:#e1e9f1;outline:none;margin:12px 0 2px}
+  input[type=range].tw::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;background:var(--primary);cursor:pointer;box-shadow:0 2px 6px rgba(16,176,189,.5);border:3px solid #fff}
+  input[type=range].tw::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--primary);cursor:pointer;border:3px solid #fff}
+  .tw-row{margin-bottom:18px}
+  .tw-lab{display:flex;justify-content:space-between;font-size:13.5px;font-weight:600;align-items:center}
+  .tw-lab .tw-v{color:var(--primary-deep);font-weight:750}
+  .twin-big{font-size:32px;font-weight:800;letter-spacing:-1px}
+  .cmpbar{height:30px;border-radius:8px;background:#eef2f6;overflow:hidden;display:flex;align-items:center;margin-top:6px}
+  .cmpbar .fill{height:100%;display:flex;align-items:center;padding:0 10px;color:#fff;font-size:12px;font-weight:700;border-radius:8px;transition:width .55s cubic-bezier(.2,.7,.3,1);white-space:nowrap}
+  /* ---------- Autopilot queue / parity ---------- */
+  .qbtns{display:flex;gap:6px;flex-shrink:0}
+  .qbtns button{border:none;cursor:pointer;font-family:var(--font);font-weight:650;font-size:12px;border-radius:8px;padding:7px 11px;transition:.15s}
+  .q-approve{background:var(--good);color:#fff}
+  .q-approve:hover{background:#12923f}
+  .q-skip{background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--line)!important}
+  .parity-row{display:flex;gap:11px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+  .parity-row:last-child{border-bottom:none}
+  .parity-row .pk{width:18px;height:18px;border-radius:6px;background:var(--good-wash);color:var(--good);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+  .parity-row .pk svg{width:12px;height:12px}
+  .parity-row .pt{font-size:13.5px;font-weight:600}
+  .parity-row .ps{font-size:12px;color:var(--ink-soft);margin-top:1px}
+  .parity-row .ps b{color:var(--primary-deep)}
+</style>
+</head>
+<body>
+
+<!-- ============ SIDEBAR ============ -->
+<aside class="sidebar">
+  <div class="brand">
+    <div class="logo">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3c-2 0-3-1-5-1C4.8 2 3 3.8 3 7c0 3 1 5 1.7 8.3C5.2 17.6 5.6 21 7.2 21c1.4 0 1.6-2.2 2.1-4 .4-1.4.9-2.2 2.7-2.2s2.3.8 2.7 2.2c.5 1.8.7 4 2.1 4 1.6 0 2-3.4 2.5-5.7C22 12 23 10 23 7c0-3.2-1.8-5-4-5-2 0-3 1-5 1" stroke="#04222a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div>
+      <div class="name">Enam<span>e</span>l</div>
+      <div class="tag">Practice AI</div>
+    </div>
+  </div>
+
+  <div class="nav-group-label">Overview</div>
+  <div class="nav-item active" data-view="command">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+    Command Centre
+  </div>
+  <div class="nav-item" data-view="copilot">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/></svg>
+    Practice Copilot
+  </div>
+  <div class="nav-item" data-view="patients">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5a6 6 0 0 1 11 0"/></svg>
+    Patient 360
+  </div>
+  <div class="nav-item" data-view="patientexp">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 14c1.5-1.5 3-3.3 3-5.5A4.5 4.5 0 0 0 12 5 4.5 4.5 0 0 0 2 8.5c0 2.2 1.5 4 3 5.5l7 7z"/></svg>
+    Patient Experience
+  </div>
+
+  <div class="nav-group-label">AI Workforce</div>
+  <div class="nav-item" data-view="frontdesk">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L20 13l1 6c0 1-1 2-2 2A16 16 0 0 1 3 7c0-1 1-3 2-3z"/></svg>
+    AI Front Desk
+    <span class="badge">24/7</span>
+  </div>
+  <div class="nav-item" data-view="recalls">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
+    Recalls & Reactivation
+  </div>
+  <div class="nav-item" data-view="treatment">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    Treatment Plans
+  </div>
+  <div class="nav-item" data-view="noshow">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 4 5v6c0 5 3.5 8.5 8 11 4.5-2.5 8-6 8-11V5z"/><path d="M9 12l2 2 4-4"/></svg>
+    No-show Shield
+  </div>
+  <div class="nav-item" data-view="revenue">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
+    Revenue & Billing
+  </div>
+  <div class="nav-item" data-view="smartvisit">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    Smart Visit
+    <span class="badge">NEW</span>
+  </div>
+  <div class="nav-item" data-view="concierge">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg>
+    Patient Concierge
+    <span class="badge">30+</span>
+  </div>
+  <div class="nav-item" data-view="capital">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    Enamel Capital
+    <span class="badge">NEW</span>
+  </div>
+  <div class="nav-item" data-view="reform">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-5h6v5"/></svg>
+    Membership &amp; Plans
+  </div>
+
+  <div class="nav-group-label">Intelligence</div>
+  <div class="nav-item" data-view="autopilot">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5.2 5.2l2 2M16.8 16.8l2 2M18.8 5.2l-2 2M7.2 16.8l-2 2"/></svg>
+    Autopilot
+    <span class="badge">LIVE</span>
+  </div>
+  <div class="nav-item" data-view="twin">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg>
+    Digital Twin
+  </div>
+
+  <div class="nav-group-label">Setup</div>
+  <div class="nav-item" data-view="crm">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+    CRM &amp; Data
+  </div>
+  <div class="nav-item" data-view="integrations">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1l-.3-2.6h-4l-.4 2.6a7 7 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.4 2.6h4l.3-2.6a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6a7 7 0 0 0 .1-1z"/></svg>
+    Integrations
+  </div>
+
+  <div class="nav-foot">
+    <div class="practice-card">
+      <div class="ava">CH</div>
+      <div>
+        <div class="pname">Coach House Dental</div>
+        <div class="prole">Private · Matlock</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ============ MAIN ============ -->
+<main class="main">
+  <div class="topbar">
+    <div>
+      <h1 id="view-title">Command Centre</h1>
+      <div class="sub" id="view-sub">Monday 15 June 2026 · Your AI team has been busy</div>
+    </div>
+    <span class="ai-pill"><span class="dot"></span>AI active</span>
+    <div class="spacer"></div>
+    <span class="demo-flag">DEMO</span>
+    <button class="btn btn-primary" onclick="startTour()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l15 9-15 9z"/></svg>
+      Guided tour
+    </button>
+    <button class="btn btn-ghost" onclick="runSweep(this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
+      Run AI sweep
+    </button>
+  </div>
+
+  <!-- ===== COMMAND CENTRE ===== -->
+  <section class="view active" id="view-command">
+    <div class="grid cols-4" style="margin-bottom:18px">
+      <div class="card kpi">
+        <div class="ico tint-money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+        <div class="label">Revenue recovered · this month</div>
+        <div class="val" data-count="12000" data-prefix="£">£0</div>
+        <div class="delta up"><span class="arrow">▲</span> 23% vs last month</div>
+      </div>
+      <div class="card kpi">
+        <div class="ico tint-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <div class="label">Staff hours saved · this week</div>
+        <div class="val" data-count="22" data-suffix="h">0h</div>
+        <div class="delta up"><span class="arrow">▲</span> ~£640 of admin time</div>
+      </div>
+      <div class="card kpi">
+        <div class="ico tint-accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/></svg></div>
+        <div class="label">New patients booked</div>
+        <div class="val" data-count="34">0</div>
+        <div class="delta up"><span class="arrow">▲</span> 11 after hours</div>
+      </div>
+      <div class="card kpi">
+        <div class="ico tint-warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg></div>
+        <div class="label">No-show rate</div>
+        <div class="val" data-count="5.2" data-suffix="%" data-dec="1">0%</div>
+        <div class="delta down"><span class="arrow">▼</span> from 14% before Enamel</div>
+      </div>
+    </div>
+
+    <div class="grid cols-2">
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div class="card card-pad">
+          <div class="card-head"><h3>Revenue recovered by Enamel</h3><span class="chip chip-good">+102% in 6 months</span></div>
+          <div class="bars" id="rev-bars"></div>
+        </div>
+
+        <div class="insight">
+          <div class="spark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7fe3ec" stroke-width="1.8"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.5 2.5M16.5 16.5 19 19M19 5l-2.5 2.5M7.5 16.5 5 19"/><circle cx="12" cy="12" r="3.2"/></svg></div>
+          <div>
+            <h4>Enamel found 7 new opportunities overnight</h4>
+            <p>14 lapsed high-value patients are due reactivation (~£9,200 potential), 3 unaccepted implant plans need a nudge, and Friday afternoon has 2 fillable gaps. Want Enamel to action these?</p>
+            <button class="cta" onclick="runSweep(this)">Review & action →</button>
+          </div>
+        </div>
+
+        <div class="card card-pad">
+          <div class="card-head"><h3>Today's chair utilisation</h3><span class="chip chip-primary">3 chairs · 4 clinicians</span></div>
+          <div class="gauge-wrap">
+            <div class="gauge">
+              <svg width="130" height="130" viewBox="0 0 130 130">
+                <circle cx="65" cy="65" r="54" fill="none" stroke="#eef2f6" stroke-width="14"/>
+                <circle id="gauge-arc" cx="65" cy="65" r="54" fill="none" stroke="url(#gg)" stroke-width="14"
+                  stroke-linecap="round" stroke-dasharray="339" stroke-dashoffset="339" transform="rotate(-90 65 65)"/>
+                <defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3dd6c4"/><stop offset="1" stop-color="#10b0bd"/></linearGradient></defs>
+              </svg>
+              <div class="pct"><b id="gauge-num">0%</b><span>booked</span></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px;flex:1">
+              <div class="mini-stat"><div class="v">31</div><div class="l">appointments today</div></div>
+              <div class="mini-stat"><div class="v" style="color:var(--money)">2</div><div class="l">gaps auto-filled from waitlist</div></div>
+              <div class="mini-stat"><div class="v" style="color:var(--warn)">1</div><div class="l">high no-show risk flagged</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-pad">
+        <div class="card-head"><h3>Live AI activity</h3><span class="chip chip-primary">streaming</span></div>
+        <div class="feed" id="feed"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FRONT DESK ===== -->
+  <section class="view" id="view-frontdesk">
+    <div class="grid cols-4" style="margin-bottom:18px">
+      <div class="card kpi"><div class="ico tint-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L16 13l5 1v5c0 1-1 2-2 2A16 16 0 0 1 3 7c0-1 1-3 2-3z"/></svg></div><div class="label">Calls handled · this week</div><div class="val" data-count="312">0</div><div class="delta neutral">100% answered, 0 on hold</div></div>
+      <div class="card kpi"><div class="ico tint-money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12A10 10 0 1 1 5.9 4.2"/><path d="M22 4 12 14.01l-3-3"/></svg></div><div class="label">Missed calls recovered</div><div class="val" data-count="47">0</div><div class="delta up"><span class="arrow">▲</span> 31 turned into bookings</div></div>
+      <div class="card kpi"><div class="ico tint-accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v5l3 2"/><path d="M16 3h5v5"/></svg></div><div class="label">After-hours bookings</div><div class="val" data-count="11">0</div><div class="delta up"><span class="arrow">▲</span> while you were closed</div></div>
+      <div class="card kpi"><div class="ico tint-warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2 2"/></svg></div><div class="label">Avg. answer time</div><div class="val" data-count="0.8" data-suffix="s" data-dec="1">0s</div><div class="delta down"><span class="arrow">▼</span> vs 47s industry avg</div></div>
+    </div>
+
+    <div class="grid cols-2">
+      <div class="card card-pad">
+        <div class="card-head"><h3>Recent calls</h3><span class="chip chip-primary">two-way diary sync</span></div>
+        <div id="calls-list"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div class="insight">
+          <div class="spark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7fe3ec" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+          <div>
+            <h4>Every missed call is followed up in seconds</h4>
+            <p>Out of hours, on weekends, or when the line is busy — Enamel answers by voice and text, books straight into your diary, and only escalates to a human when it should.</p>
+          </div>
+        </div>
+        <div class="card card-pad">
+          <div class="card-head"><h3>What Enamel handles</h3></div>
+          <div class="seg">
+            <div class="seg-row"><span class="chip chip-good">New patient enquiries</span><div class="seg-bar-track"><div class="seg-bar-fill" style="width:0%;background:var(--good)" data-w="92"></div></div><b style="font-size:13px">92%</b></div>
+            <div class="seg-row"><span class="chip chip-primary">Reschedules & cancellations</span><div class="seg-bar-track"><div class="seg-bar-fill" style="width:0%;background:var(--primary)" data-w="100"></div></div><b style="font-size:13px">100%</b></div>
+            <div class="seg-row"><span class="chip chip-accent">Treatment questions</span><div class="seg-bar-track"><div class="seg-bar-fill" style="width:0%;background:var(--accent)" data-w="78"></div></div><b style="font-size:13px">78%</b></div>
+            <div class="seg-row"><span class="chip chip-warn">Emergencies (triaged)</span><div class="seg-bar-track"><div class="seg-bar-fill" style="width:0%;background:var(--warn)" data-w="100"></div></div><b style="font-size:13px">100%</b></div>
+          </div>
+          <p style="font-size:12.5px;color:var(--ink-soft);margin-top:14px">Anything clinical or sensitive is escalated to your team with a full summary attached.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== RECALLS ===== -->
+  <section class="view" id="view-recalls">
+    <div class="grid cols-3" style="margin-bottom:18px">
+      <div class="card kpi"><div class="ico tint-money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="label">Reactivation pipeline</div><div class="val" data-count="52400" data-prefix="£">£0</div><div class="delta up"><span class="arrow">▲</span> from lapsed patients</div></div>
+      <div class="card kpi"><div class="ico tint-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m17 11 2 2 4-4"/></svg></div><div class="label">Lapsed patients re-engaged</div><div class="val" data-count="256">0</div><div class="delta up"><span class="arrow">▲</span> 71 rebooked so far</div></div>
+      <div class="card kpi"><div class="ico tint-accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg></div><div class="label">Recall booking rate</div><div class="val" data-count="58" data-suffix="%">0%</div><div class="delta up"><span class="arrow">▲</span> from 34% manual</div></div>
+    </div>
+
+    <div class="grid cols-2">
+      <div class="card card-pad">
+        <div class="card-head"><h3>Risk-stratified recall segments</h3><span class="chip chip-grey">auto-prioritised</span></div>
+        <div class="seg" id="recall-segs"></div>
+        <p style="font-size:12.5px;color:var(--ink-soft);margin-top:14px">Enamel prioritises by clinical risk and lifetime value — not just "6 months since last visit". Click a patient to see the reactivation sequence.</p>
+        <div style="margin-top:6px" id="recall-list"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div class="card card-pad">
+          <div class="card-head"><h3>"Win-back" campaign · June</h3><span class="chip chip-good">running</span></div>
+          <div class="funnel" id="recall-funnel"></div>
+        </div>
+        <div class="insight">
+          <div class="spark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7fe3ec" stroke-width="1.8"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></div>
+          <div>
+            <h4>Aligned to 2026 NHS recall reform</h4>
+            <p>Risk-based recall intervals are now the standard. Enamel sets the right interval per patient automatically and keeps the diary full without over-recalling — defensible and documented.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TREATMENT PLANS ===== -->
+  <section class="view" id="view-treatment">
+    <div class="grid cols-3" style="margin-bottom:18px">
+      <div class="card kpi"><div class="ico tint-money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="label">Unaccepted treatment in follow-up</div><div class="val" data-count="143600" data-prefix="£">£0</div><div class="delta neutral">58 active plans</div></div>
+      <div class="card kpi"><div class="ico tint-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div class="label">Plan acceptance rate</div><div class="val" data-count="54" data-suffix="%">0%</div><div class="delta up"><span class="arrow">▲</span> from 38% before</div></div>
+      <div class="card kpi"><div class="ico tint-accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 2 7l10 5 10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div><div class="label">Accepted value · this month</div><div class="val" data-count="47800" data-prefix="£">£0</div><div class="delta up"><span class="arrow">▲</span> 18 plans converted</div></div>
+    </div>
+
+    <div class="grid cols-2">
+      <div class="card card-pad">
+        <div class="card-head"><h3>High-value plans in follow-up</h3><span class="card-head link">View all 58</span></div>
+        <div id="plan-list"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div class="card card-pad">
+          <div class="card-head"><h3>Acceptance funnel</h3></div>
+          <div class="funnel" id="plan-funnel"></div>
+          <p style="font-size:12.5px;color:var(--ink-soft);margin-top:14px">Most plans are lost to silence, not "no". Enamel runs a polite, personalised follow-up sequence — finance options, before/afters, and a nudge at the right moment.</p>
+        </div>
+        <div class="insight">
+          <div class="spark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7fe3ec" stroke-width="1.8"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4M6 12h14v8H6a2 2 0 0 1-2-2V6"/></svg></div>
+          <div>
+            <h4>£143k sitting in unaccepted plans</h4>
+            <p>The average private practice presents far more treatment than it completes. Recovering even 15% of stalled plans here is worth £21,000 — every month.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== NO-SHOW SHIELD ===== -->
+  <section class="view" id="view-noshow">
+    <div class="grid cols-4" style="margin-bottom:18px">
+      <div class="card kpi"><div class="ico tint-money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 4 5v6c0 5 3.5 8.5 8 11 4.5-2.5 8-6 8-11V5z"/><path d="M9 12l2 2 4-4"/></svg></div><div class="label">Revenue protected · this month</div><div class="val" data-count="8900" data-prefix="£">£0</div><div class="delta up"><span class="arrow">▲</span> empty chairs avoided</div></div>
+      <div class="card kpi"><div class="ico tint-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M19 9l-5 5-3-3-4 4"/></svg></div><div class="label">No-show rate</div><div class="val" data-count="5.2" data-suffix="%" data-dec="1">0%</div><div class="delta down"><span class="arrow">▼</span> from 14%</div></div>
+      <div class="card kpi"><div class="ico tint-accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div><div class="label">Gaps auto-filled from waitlist</div><div class="val" data-count="9">0</div><div class="delta up"><span class="arrow">▲</span> £4,300 recovered</div></div>
+      <div class="card kpi"><div class="ico tint-warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></div><div class="label">High-risk appts this week</div><div class="val" data-count="6">0</div><div class="delta neutral">all extra-confirmed</div></div>
+    </div>
+
+    <div class="grid cols-2">
+      <div class="card card-pad">
+        <div class="card-head"><h3>Predicted no-show risk · this week</h3><span class="chip chip-grey">ML risk model</span></div>
+        <div id="risk-list"></div>
+        <p style="font-size:12.5px;color:var(--ink-soft);margin-top:14px">Risk is scored from history, lead time, treatment type, and reminder responses. High-risk patients get an extra confirmation and a backup is lined up from the waitlist.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div class="card card-pad">
+          <div class="card-head"><h3>Smart reminder cadence</h3></div>
+          <div class="timeline">
+            <div class="tl-item done"><div class="tl-t">Booking confirmation</div><div class="tl-s">Instantly · SMS + email + calendar invite</div></div>
+            <div class="tl-item done"><div class="tl-t">1 week before</div><div class="tl-s">Friendly reminder, one-tap reschedule</div></div>
+            <div class="tl-item done"><div class="tl-t">2 days before</div><div class="tl-s">Confirm or rebook — frees the slot early if cancelling</div></div>
+            <div class="tl-item pending"><div class="tl-t">Morning of (high-risk only)</div><div class="tl-s">Personal nudge + offer to call</div></div>
+            <div class="tl-item pending"><div class="tl-t">No reply → waitlist fill</div><div class="tl-s">Slot offered to next suitable patient automatically</div></div>
+          </div>
+        </div>
+        <div class="insight">
+          <div class="spark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7fe3ec" stroke-width="1.8"><path d="M12 2 4 5v6c0 5 3.5 8.5 8 11 4.5-2.5 8-6 8-11V5z"/></svg></div>
+          <div>
+            <h4>An empty chair costs ~£180/hour</h4>
+            <p>Cutting no-shows from 14% to 5% at Coach House is worth roughly <b>£8,900 a month</b> in protected clinical time — before counting the waitlist fills.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== INTEGRATIONS ===== -->
+  <section class="view" id="view-integrations">
+    <div class="twocol">
+      <div class="card card-pad">
+        <div class="card-head"><h3>Connected systems</h3><span class="chip chip-good">2-way sync live</span></div>
+        <div class="integ"><div class="ii" style="background:#e6f7f8;color:var(--primary-deep)">PM</div><div style="flex:1"><div style="font-weight:650;font-size:14px">Your practice software</div><div style="font-size:12.5px;color:var(--ink-soft)">Diary, patients & charting · overlaid, two-way</div></div><span class="chip chip-good">Connected</span></div>
+        <div class="integ"><div class="ii" style="background:#eef0ff;color:var(--accent)">Cr</div><div style="flex:1"><div style="font-weight:650;font-size:14px">Crisp live chat</div><div style="font-size:12.5px;color:var(--ink-soft)">Your website chat — now answers & books 24/7</div></div><span class="chip chip-good">Connected</span></div>
+        <div class="integ"><div class="ii" style="background:#eef2f6;color:var(--ink-soft)">Co</div><div style="flex:1"><div style="font-weight:650;font-size:14px">Cognito e-Smile form</div><div style="font-size:12.5px;color:var(--ink-soft)">Assessment form → instant reply + booked consult</div></div><span class="chip chip-good">Connected</span></div>
+        <div class="integ"><div class="ii" style="background:#e8f7ee;color:#0a7d70">Wa</div><div style="flex:1"><div style="font-weight:650;font-size:14px">WhatsApp</div><div style="font-size:12.5px;color:var(--ink-soft)">07852 451549 · AI concierge, 30+ languages</div></div><span class="chip chip-good">Connected</span></div>
+        <div class="integ"><div class="ii" style="background:#fdf3e3;color:#b9770a">☎</div><div style="flex:1"><div style="font-weight:650;font-size:14px">Practice phone line</div><div style="font-size:12.5px;color:var(--ink-soft)">01629 339600 · overflow + after hours & lunch</div></div><span class="chip chip-good">Connected</span></div>
+        <div class="integ"><div class="ii" style="background:#eef0ff;color:var(--accent)">DC</div><div style="flex:1"><div style="font-weight:650;font-size:14px">Dental Care Membership</div><div style="font-size:12.5px;color:var(--ink-soft)">Your in-house plan · auto growth & renewals</div></div><span class="chip chip-good">Connected</span></div>
+        <div class="integ"><div class="ii" style="background:#e8f7ee;color:var(--good)">£</div><div style="flex:1"><div style="font-weight:650;font-size:14px">Card payments & 0% finance</div><div style="font-size:12.5px;color:var(--ink-soft)">Deposits, balances, Invisalign finance links</div></div><span class="chip chip-good">Connected</span></div>
+        <p style="font-size:12px;color:var(--ink-faint);margin-top:10px">No rip-and-replace. Enamel overlays the software Coach House already runs and unifies your channels into one assistant.</p>
+      </div>
+
+      <div class="card card-pad">
+        <div class="card-head"><h3>Autonomy — you set the authority</h3><span class="chip chip-primary">a dimmer, per agent</span></div>
+        <div class="integ"><div class="ii" style="background:var(--primary-wash);color:var(--primary-deep)">📞</div><div style="flex:1"><div style="font-weight:650;font-size:14px">AI Front Desk</div><div style="font-size:12px;color:var(--ink-soft)">Answer, book, triage</div></div><div class="dial"><div class="lvl">Off</div><div class="lvl">Suggest</div><div class="lvl on">Approve</div><div class="lvl">Full</div></div></div>
+        <div class="integ"><div class="ii" style="background:var(--accent-wash);color:var(--accent)">🔁</div><div style="flex:1"><div style="font-weight:650;font-size:14px">Recall & reactivation</div><div style="font-size:12px;color:var(--ink-soft)">Risk-based win-back</div></div><div class="dial"><div class="lvl">Off</div><div class="lvl">Suggest</div><div class="lvl">Approve</div><div class="lvl on">Full</div></div></div>
+        <div class="integ"><div class="ii" style="background:var(--good-wash);color:var(--good)">✅</div><div style="flex:1"><div style="font-weight:650;font-size:14px">Treatment follow-up</div><div style="font-size:12px;color:var(--ink-soft)">Nudges + finance</div></div><div class="dial"><div class="lvl">Off</div><div class="lvl">Suggest</div><div class="lvl on">Approve</div><div class="lvl">Full</div></div></div>
+        <div class="integ"><div class="ii" style="background:var(--warn-wash);color:#b9770a">🛡</div><div style="flex:1"><div style="font-weight:650;font-size:14px">No-show shield</div><div style="font-size:12px;color:var(--ink-soft)">Reminders + waitlist</div></div><div class="dial"><div class="lvl">Off</div><div class="lvl">Suggest</div><div class="lvl">Approve</div><div class="lvl on">Full</div></div></div>
+        <div class="integ"><div class="ii" style="background:#eef2f6;color:var(--ink-soft)">📝</div><div style="flex:1"><div style="font-weight:650;font-size:14px">Clinical note drafting</div><div style="font-size:12px;color:var(--ink-soft)">Always clinician-approved</div></div><div class="dial"><div class="lvl">Off</div><div class="lvl on">Suggest</div><div class="lvl">Approve</div><div class="lvl">Full</div></div></div>
+        <p style="font-size:12px;color:var(--ink-faint);margin-top:10px">Off → Suggest → Approve → Full. You decide how much each agent does on its own, and can change it any time — every action is logged and reversible.</p>
+      </div>
+    </div>
+    <div class="card card-pad" style="margin-top:18px">
+      <div class="card-head"><h3>Languages &amp; regions</h3><span class="chip chip-good">global-ready</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start">
+        <div class="mini-stat"><div class="v">30+</div><div class="l">patient languages</div></div>
+        <div class="mini-stat"><div class="v" style="font-size:18px">🇬🇧 🇮🇪 🇦🇺 🇳🇿 🇨🇦 🇪🇺</div><div class="l">launch regions (US deliberately last)</div></div>
+        <div class="mini-stat"><div class="v">UK / EU</div><div class="l">data residency</div></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">
+        <span class="chip chip-good">GDPR</span><span class="chip chip-primary">NHS DTAC</span><span class="chip chip-accent">EU AI Act-ready</span><span class="chip chip-grey">MHRA ops-class (non-device)</span><span class="chip chip-good">Full audit log</span>
+      </div>
+      <p style="font-size:12px;color:var(--ink-faint);margin-top:12px">Every patient served in their own language, wherever they're from — and your data stays in the UK/EU.</p>
+    </div>
+  </section>
+
+  <!-- ===== PRACTICE COPILOT ===== -->
+  <section class="view" id="view-copilot">
+    <div class="insight" style="margin-bottom:18px">
+      <div class="spark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7fe3ec" stroke-width="1.8"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.3 2.3M16.7 16.7 19 19M19 5l-2.3 2.3M7.3 16.7 5 19"/><circle cx="12" cy="12" r="3.2"/></svg></div>
+      <div>
+        <h4>Ask Enamel anything about your practice</h4>
+        <p>It reasons across calls, the diary, treatment plans, recalls, payments and clinical history at once — and answers like your sharpest practice manager. No dashboards to dig through.</p>
+      </div>
+    </div>
+    <div class="card card-pad">
+      <div class="cop">
+        <div class="cop-feed" id="cop-feed"></div>
+        <div class="suggest" id="cop-suggest"></div>
+        <div class="cop-input">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#90a0b0" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="cop-text" placeholder="Ask about revenue, a patient, the schedule, performance…" />
+          <button class="btn btn-primary" id="cop-ask">Ask</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PATIENT 360 ===== -->
+  <section class="view" id="view-patients">
+    <div class="p360">
+      <div class="card card-pad">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input placeholder="Search patients…" oninput="filterP360(this.value)" />
+        </div>
+        <div id="p360-list"></div>
+      </div>
+      <div class="card card-pad" id="p360-detail"></div>
+    </div>
+  </section>
+
+  <!-- ===== REVENUE & BILLING ===== -->
+  <section class="view" id="view-revenue">
+    <div class="grid cols-4" style="margin-bottom:18px">
+      <div class="card kpi"><div class="ico tint-money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="label">Collected · this month</div><div class="val" data-count="92400" data-prefix="£">£0</div><div class="delta up"><span class="arrow">▲</span> 12% vs last month</div></div>
+      <div class="card kpi"><div class="ico tint-warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg></div><div class="label">Outstanding balances</div><div class="val" data-count="14200" data-prefix="£">£0</div><div class="delta neutral">all in auto-chase</div></div>
+      <div class="card kpi"><div class="ico tint-accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div><div class="label">Patient finance live</div><div class="val" data-count="61300" data-prefix="£">£0</div><div class="delta up"><span class="arrow">▲</span> 23 active plans</div></div>
+      <div class="card kpi"><div class="ico tint-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/></svg></div><div class="label">Membership plan MRR</div><div class="val" data-count="8750" data-prefix="£">£0</div><div class="delta up"><span class="arrow">▲</span> recurring, on Direct Debit</div></div>
+    </div>
+    <div class="grid cols-2">
+      <div class="card card-pad">
+        <div class="card-head"><h3>Outstanding balances · AI chasing</h3><span class="chip chip-primary">polite · automated</span></div>
+        <div id="balance-list"></div>
+        <p style="font-size:12.5px;color:var(--ink-soft);margin-top:14px">Enamel chases by text and email with one-tap payment links, escalates only when needed, and books promised-payment dates into a follow-up loop.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div class="card card-pad">
+          <div class="card-head"><h3>Finance & deposits</h3></div>
+          <div class="cop-row"><span style="flex:1">0% finance plans active</span><span class="b">23 · <span class="money">£61,300</span></span></div>
+          <div class="cop-row"><span style="flex:1">Deposits captured (this month)</span><span class="b money">£3,800</span></div>
+          <div class="cop-row"><span style="flex:1">Avg. time to collect a balance</span><span class="b">4.2 days</span></div>
+          <div class="cop-row"><span style="flex:1">Write-offs avoided (YTD)</span><span class="b money">£21,400</span></div>
+        </div>
+        <div class="card card-pad">
+          <div class="card-head"><h3>Membership plan tracker</h3><span class="chip chip-grey">your in-house plan</span></div>
+          <div style="font-size:12.5px;color:var(--ink-soft)">Members vs target this year</div>
+          <div class="uda-bar"><div class="uda-fill" data-uda="78"></div></div>
+          <div style="display:flex;justify-content:space-between;margin-top:9px;font-size:12.5px"><span><b>412</b> / 525 members</span><span class="chip chip-good">growing · auto-renewed</span></div>
+        </div>
+        <div class="insight">
+          <div class="spark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7fe3ec" stroke-width="1.8"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+          <div>
+            <h4>£14,200 collected without an awkward call</h4>
+            <p>Average collection time cut from 19 days to 4. The UK pain isn't US insurance — it's balances, deposits and finance admin. Enamel owns it.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SMART VISIT (one-visit chain) ===== -->
+  <section class="view" id="view-smartvisit">
+    <div class="card card-pad" style="margin-bottom:18px">
+      <div class="card-head">
+        <div>
+          <h3>One visit → five finished jobs</h3>
+          <div class="row-sub" style="margin-top:3px">Daniel Cole · 14:30 today · RCT + crown consult. Enamel listened to the appointment and produced everything below — no typing.</div>
+        </div>
+        <button class="btn btn-primary" onclick="playVisit(this)">▶ Play the visit</button>
+      </div>
+      <div class="pipe" id="visit-pipe">
+        <div class="pipe-node"><div class="pipe-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><div class="pipe-lbl">Visit captured</div></div>
+        <div class="pipe-line"></div>
+        <div class="pipe-node"><div class="pipe-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg></div><div class="pipe-lbl">Clinical note</div></div>
+        <div class="pipe-line"></div>
+        <div class="pipe-node"><div class="pipe-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div class="pipe-lbl">Treatment plan</div></div>
+        <div class="pipe-line"></div>
+        <div class="pipe-node"><div class="pipe-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="pipe-lbl">Patient explainer</div></div>
+        <div class="pipe-line"></div>
+        <div class="pipe-node"><div class="pipe-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-4"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg></div><div class="pipe-lbl">Records & claim</div></div>
+        <div class="pipe-line"></div>
+        <div class="pipe-node"><div class="pipe-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div><div class="pipe-lbl">Follow-up</div></div>
+      </div>
+      <p style="font-size:12.5px;color:var(--ink-soft);margin-top:8px">One recording becomes all five — <b>your note, the plan, the patient's explainer, the claim and the follow-up — with nothing re-typed and nothing forgotten.</b></p>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="card card-pad artifact">
+        <div class="art-tag">① Clinical note · auto-drafted</div>
+        <div class="code-note">C/O: Sensitivity LL6 to cold, ~2 weeks.
+E/O: No facial swelling; lymph nodes NAD.
+I/O: LL6 deep distal caries beneath failing amalgam. No PA radiolucency. Vitality: lingering response to cold.
+Dx: Symptomatic irreversible pulpitis — LL6.
+Tx discussed: RCT + cuspal-coverage crown vs extraction. Risks/benefits & costs explained. Patient consents to RCT + crown.
+Plan: Commence RCT; e.max crown to follow.</div>
+        <div style="font-size:12px;color:var(--ink-soft);margin-top:9px">Written to the Dentally chart — clinician approves before it saves.</div>
+      </div>
+
+      <div class="card card-pad artifact">
+        <div class="art-tag">② Treatment plan · priced</div>
+        <div class="li-row"><span>Root canal treatment — LL6 (molar)</span><span>£650</span></div>
+        <div class="li-row"><span>Crown — e.max, cuspal coverage</span><span>£750</span></div>
+        <div class="li-tot"><span>Total</span><span class="money">£1,400</span></div>
+      </div>
+
+      <div class="card card-pad artifact">
+        <div class="art-tag">③ Patient explainer · with finance</div>
+        <div class="bubble them" style="max-width:100%">Hi Daniel 👋 Here's a simple summary of what we discussed about your lower-left molar. The tooth has deep decay reaching the nerve — that's what's causing the sensitivity. To save it we recommend a <b>root canal</b> followed by a <b>crown</b> to protect it. The alternative would be removing the tooth.<br><br>💳 You can spread the £1,400 over <b>24 months at £58/mo (0% finance)</b>.</div>
+        <div style="display:flex;gap:10px;margin-top:12px"><button class="btn btn-primary">Book my appointment</button><button class="btn btn-ghost">Apply for 0% finance</button></div>
+      </div>
+
+      <div class="card card-pad artifact">
+        <div class="art-tag">④ Records & claim · prepared</div>
+        <div class="cop-row"><span style="flex:1">Charting updated (LL6 marked)</span><span class="chip chip-good">done</span></div>
+        <div class="cop-row"><span style="flex:1">Private invoice draft · £1,400</span><span class="chip chip-good">ready</span></div>
+        <div class="cop-row"><span style="flex:1">Deposit request · £140</span><span class="chip chip-primary">sent</span></div>
+        <div class="cop-row"><span style="flex:1">Membership discount applied (20%)</span><span class="chip chip-grey">auto</span></div>
+      </div>
+
+      <div class="card card-pad artifact">
+        <div class="art-tag">⑤ Follow-up · scheduled automatically</div>
+        <div class="timeline">
+          <div class="tl-item done"><div class="tl-t">Now · Booking + pre-op info sent</div><div class="tl-s">RCT appointment offered + what-to-expect guide</div></div>
+          <div class="tl-item done"><div class="tl-t">Day after RCT · Post-op check-in</div><div class="tl-s">"How are you feeling?" + aftercare advice</div></div>
+          <div class="tl-item pending"><div class="tl-t">2 weeks · Crown-fit reminder</div><div class="tl-s">Nudge to book the crown stage</div></div>
+          <div class="tl-item pending"><div class="tl-t">If not booked in 5 days</div><div class="tl-s">Gentle nudge + finance reminder</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PATIENT CONCIERGE ===== -->
+  <section class="view" id="view-concierge">
+    <div class="insight" style="margin-bottom:18px">
+      <div class="spark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7fe3ec" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
+      <div>
+        <h4>Meet your patients where they already are</h4>
+        <p>Your patients live on <b>WhatsApp</b> and speak <b>30+ languages</b> — so Enamel does too. They book, rebook, sort finance and get pre- and post-op care any time, in their own language, without using a minute of your team's day.</p>
+      </div>
+    </div>
+    <div class="grid cols-2">
+      <div class="card card-pad" style="background:var(--surface-2)">
+        <div class="phone">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="wa-head"><div class="wa-ava">CH</div><div><div class="wa-name">Coach House Dental</div><div class="wa-on">● online · replies instantly</div></div></div>
+            <div class="wa-body" id="wa-body"></div>
+            <div class="wa-foot"><div class="wa-in">Message…</div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div class="card card-pad">
+          <div class="card-head"><h3>See it in any language</h3><span class="chip chip-primary">live switch</span></div>
+          <div class="lang-pills" id="lang-pills">
+            <div class="lang active" data-lang="en">🇬🇧 English</div>
+            <div class="lang" data-lang="es">🇪🇸 Español</div>
+            <div class="lang" data-lang="fr">🇫🇷 Français</div>
+            <div class="lang" data-lang="pl">🇵🇱 Polski</div>
+            <div class="lang" data-lang="ar">🇸🇦 العربية</div>
+          </div>
+          <p style="font-size:12.5px;color:var(--ink-soft);margin-top:12px">Same conversation, the patient's own language — detected automatically. 30+ supported.</p>
+        </div>
+        <div class="grid cols-2" style="gap:14px">
+          <div class="card kpi" style="padding:16px"><div class="label">Enquiries self-served</div><div class="val" data-count="63" data-suffix="%">0%</div><div class="delta up"><span class="arrow">▲</span> zero staff time</div></div>
+          <div class="card kpi" style="padding:16px"><div class="label">Avg. reply time</div><div class="val" data-count="4" data-suffix="s">0s</div><div class="delta neutral">24/7/365</div></div>
+        </div>
+        <div class="card card-pad">
+          <div class="card-head"><h3>Every channel, one assistant</h3></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <span class="chip chip-good">WhatsApp</span><span class="chip chip-primary">SMS</span><span class="chip chip-accent">Web chat</span><span class="chip chip-grey">Instagram DM</span><span class="chip chip-warn">Voice</span><span class="chip chip-grey">Email</span>
+          </div>
+          <p style="font-size:12.5px;color:var(--ink-soft);margin-top:12px">Booking, finance, pre-op and post-op care, FAQs — handed straight to your diary, escalated to a human only when it matters.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== AUTOPILOT (Opportunity Engine + Sentinel) ===== -->
+  <section class="view" id="view-autopilot">
+    <div class="grid cols-4" style="margin-bottom:18px">
+      <div class="card kpi"><div class="ico tint-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></div><div class="label">Opportunities found today</div><div class="val" data-count="27">0</div><div class="delta up"><span class="arrow">▲</span> scanned overnight</div></div>
+      <div class="card kpi"><div class="ico tint-money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="label">Value in queue</div><div class="val" data-count="13505" data-prefix="£">£0</div><div class="delta neutral">awaiting approval</div></div>
+      <div class="card kpi"><div class="ico tint-accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 6 9 17l-5-5"/></svg></div><div class="label">Auto-actioned this week</div><div class="val" id="opp-actioned" data-count="142">0</div><div class="delta up"><span class="arrow">▲</span> within autonomy limits</div></div>
+      <div class="card kpi"><div class="ico tint-money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div class="label">Sentinel QA average</div><div class="val" data-count="96" data-suffix="%">0%</div><div class="delta up"><span class="arrow">▲</span> every action graded</div></div>
+    </div>
+    <div class="grid cols-2">
+      <div class="card card-pad">
+        <div class="card-head"><h3>Approval queue · ranked by predicted value</h3><button class="btn btn-ghost" onclick="runSweep(this)" style="padding:7px 12px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg> Run sweep</button></div>
+        <div id="opp-queue"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div class="insight">
+          <div class="spark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7fe3ec" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2"/></svg></div>
+          <div><h4>Your daily opportunities, found and ready</h4><p>A goal-seeking agent reviews your whole patient list overnight, ranks every opportunity by value, and lines up the action — filling gaps, closing stalled plans, reactivating lapsing patients. You just approve.</p></div>
+        </div>
+        <div class="card card-pad">
+          <div class="card-head"><h3>Sentinel · LLM-judge QA</h3><span class="chip chip-good">trust layer</span></div>
+          <div class="cop-row"><span style="flex:1">Reactivation SMS → J. O'Connor</span><span class="chip chip-good">98% ✓</span></div>
+          <div class="cop-row"><span style="flex:1">Balance reminder → R. Hayes</span><span class="chip chip-good">96% ✓</span></div>
+          <div class="cop-row"><span style="flex:1">Finance offer → D. Cole</span><span class="chip chip-primary">94% ✓</span></div>
+          <p style="font-size:12px;color:var(--ink-soft);margin-top:10px">Every action is scored for correctness, tone and safety. If quality dips, Enamel pauses and asks a human — so it's safe to let it run on its own. Every step is logged and reversible (GDPR/DTAC-aligned).</p>
+        </div>
+        <div class="card card-pad">
+          <div class="card-head"><h3>LTV Radar · who's quietly drifting</h3></div>
+          <div class="cop-row"><span style="flex:1"><b>James O'Connor</b> · £3,100 LTV</span><span class="chip chip-bad">churn 71%</span></div>
+          <div class="cop-row"><span style="flex:1"><b>Priya Patel</b> · £8,600 LTV</span><span class="chip chip-warn">churn 44%</span></div>
+          <p style="font-size:12px;color:var(--ink-soft);margin-top:10px">Predicted lifetime-value + silent-churn scores prioritise the queue above — spend effort where future value is highest.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== DIGITAL TWIN ===== -->
+  <section class="view" id="view-twin">
+    <div class="insight" style="margin-bottom:18px">
+      <div class="spark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7fe3ec" stroke-width="1.8"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/></svg></div>
+      <div><h4>Rehearse the decision before you make it</h4><p>A living simulation of your practice. Move the levers and watch your 12-month revenue, capacity and cashflow update <i>before</i> you commit a penny — test a price change, a new hygienist, or going private, risk-free.</p></div>
+    </div>
+    <div class="grid cols-2">
+      <div class="card card-pad">
+        <div class="card-head"><h3>Scenario levers</h3><span class="chip chip-grey">drag to model</span></div>
+        <div class="tw-row">
+          <div class="tw-lab"><span>Add a Saturday hygienist</span><div class="toggle off" id="tw-sat" onclick="this.classList.toggle('off');twinUpdate()"></div></div>
+        </div>
+        <div class="tw-row">
+          <div class="tw-lab"><span>Convert NHS list to private</span><span class="tw-v" id="tw-private-v">20%</span></div>
+          <input type="range" class="tw" id="tw-private" min="0" max="100" value="20" oninput="twinUpdate()">
+        </div>
+        <div class="tw-row">
+          <div class="tw-lab"><span>Reduce no-show rate by</span><span class="tw-v" id="tw-noshow-v">30%</span></div>
+          <input type="range" class="tw" id="tw-noshow" min="0" max="60" value="30" oninput="twinUpdate()">
+        </div>
+        <div class="tw-row">
+          <div class="tw-lab"><span>Adjust private fees</span><span class="tw-v" id="tw-fee-v">+0%</span></div>
+          <input type="range" class="tw" id="tw-fee" min="-10" max="20" value="0" oninput="twinUpdate()">
+        </div>
+        <div class="tw-row" style="margin-bottom:0">
+          <div class="tw-lab"><span>Enable Enamel Capital finance</span><div class="toggle" id="tw-cap" onclick="this.classList.toggle('off');twinUpdate()"></div></div>
+          <p style="font-size:12px;color:var(--ink-soft);margin-top:6px">Lifts case acceptance — cost is the #1 blocker.</p>
+        </div>
+      </div>
+      <div class="card card-pad">
+        <div class="card-head"><h3>Projected outcome · 12 months</h3><span class="chip chip-good">simulated</span></div>
+        <div style="font-size:12.5px;color:var(--ink-soft)">Projected annual revenue</div>
+        <div class="twin-big" id="tw-proj">£0</div>
+        <div class="delta up" style="font-size:14px;margin-top:4px"><span id="tw-delta">+£0/yr</span></div>
+        <div style="margin-top:20px">
+          <div style="font-size:12px;color:var(--ink-soft);margin-bottom:2px">Now</div>
+          <div class="cmpbar"><div class="fill" style="background:#cbd5e1;width:70%">£1.24m</div></div>
+          <div style="font-size:12px;color:var(--ink-soft);margin:10px 0 2px">Simulated</div>
+          <div class="cmpbar"><div class="fill" id="tw-bar-proj" style="background:linear-gradient(90deg,#3dd6c4,var(--primary));width:70%">£1.24m</div></div>
+        </div>
+        <div class="stat-strip" style="margin-bottom:0;margin-top:20px">
+          <div class="stat-cell"><div class="v money" id="tw-monthly">+£0/mo</div><div class="l">monthly uplift</div></div>
+          <div class="stat-cell"><div class="v" id="tw-util">87%</div><div class="l">chair utilisation</div></div>
+          <div class="stat-cell"><div class="v" id="tw-payback">—</div><div class="l">payback</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ENAMEL CAPITAL ===== -->
+  <section class="view" id="view-capital">
+    <div class="grid cols-4" style="margin-bottom:18px">
+      <div class="card kpi"><div class="ico tint-money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div class="label">Case acceptance uplift</div><div class="val" data-count="16" data-prefix="+" data-suffix="pts">0</div><div class="delta up"><span class="arrow">▲</span> finance at point of plan</div></div>
+      <div class="card kpi"><div class="ico tint-accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div><div class="label">Patient finance live</div><div class="val" data-count="61300" data-prefix="£">£0</div><div class="delta up"><span class="arrow">▲</span> 23 active plans</div></div>
+      <div class="card kpi"><div class="ico tint-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg></div><div class="label">Working capital available</div><div class="val" data-count="40000" data-prefix="£">£0</div><div class="delta neutral">on predicted revenue</div></div>
+      <div class="card kpi"><div class="ico tint-money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg></div><div class="label">Avg. decision time</div><div class="val" data-count="8" data-suffix="s">0s</div><div class="delta down"><span class="arrow">▼</span> soft credit check</div></div>
+    </div>
+    <div class="grid cols-2">
+      <div class="card card-pad">
+        <div class="card-head"><h3>SmilePay · finance at the point of plan</h3><span class="chip chip-grey">via licensed lender</span></div>
+        <div class="list-row" style="border:none"><div class="ava-circ" style="background:#0ea5e9">DC</div><div class="row-main"><div class="row-name">Daniel Cole · RCT + crown</div><div class="row-sub">Plan presented today · price-sensitive</div></div><div class="row-right money" style="font-size:16px">£1,400</div></div>
+        <div class="card" style="background:var(--good-wash);border-color:#c5ebd3;padding:16px;margin-top:6px">
+          <div style="font-size:12.5px;color:#0c7a3e;font-weight:600">AI-generated, pre-approved offer</div>
+          <div style="font-size:26px;font-weight:800;color:#0c7a3e;margin:4px 0">£58<span style="font-size:15px;font-weight:600">/mo</span> <span style="font-size:14px;font-weight:600">· 24 months · 0% APR</span></div>
+          <div style="font-size:12px;color:#0c7a3e">Soft credit check — no impact on score · decision in 8 seconds</div>
+          <button class="btn btn-primary" style="margin-top:12px;width:100%;justify-content:center" onclick="this.textContent='Accepted ✓ — booked';this.disabled=true">Accept &amp; book treatment</button>
+        </div>
+        <p style="font-size:12.5px;color:var(--ink-soft);margin-top:12px">Cost shock is the #1 reason high-value treatment stalls. Generating a tailored, affordable offer <i>inside</i> the plan — off the patient's own 360 profile — directly lifts acceptance.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div class="card card-pad">
+          <div class="card-head"><h3>Practice working capital</h3><span class="chip chip-primary">predicted-revenue underwriting</span></div>
+          <div style="font-size:13px;color:var(--ink-soft)">Pre-approved advance, underwritten on Enamel's forecast of your plan income + pipeline</div>
+          <div class="twin-big" style="color:var(--money);margin:8px 0 2px">£40,000</div>
+          <div style="font-size:13px;color:var(--ink-soft)">Repaid as <b>8% of card takings</b> · no fixed term · funds a new chair, a hygienist, or your go-private move</div>
+          <div style="display:flex;gap:10px;margin-top:14px"><button class="btn btn-primary" onclick="this.textContent='Requested ✓';this.disabled=true">Accept advance</button><button class="btn btn-ghost">See terms</button></div>
+        </div>
+        <div class="insight">
+          <div class="spark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7fe3ec" stroke-width="1.8"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+          <div><h4>Say yes to more treatment — and fund your growth</h4><p>Affordable monthly options at the point of plan help more patients say yes, and a working-capital advance on your forecast funds a new chair or your go-private move. FCA-regulated finance, provided through licensed lending partners.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== NHS & PLANS (Reform + Membership) ===== -->
+  <section class="view" id="view-reform">
+    <div class="grid cols-4" style="margin-bottom:18px">
+      <div class="card kpi"><div class="ico tint-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg></div><div class="label">Membership members</div><div class="val" data-count="412">0</div><div class="delta up"><span class="arrow">▲</span> 18 joined this month</div></div>
+      <div class="card kpi"><div class="ico tint-money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 4 5v6c0 5 3.5 8.5 8 11 4.5-2.5 8-6 8-11V5z"/><path d="M9 12l2 2 4-4"/></svg></div><div class="label">Plan retention</div><div class="val" data-count="96" data-suffix="%">0%</div><div class="delta up"><span class="arrow">▲</span> churn caught early</div></div>
+      <div class="card kpi"><div class="ico tint-accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg></div><div class="label">Invisalign plans in follow-up</div><div class="val" data-count="14">0</div><div class="delta neutral">£48k pipeline</div></div>
+      <div class="card kpi"><div class="ico tint-money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/></svg></div><div class="label">Membership plan MRR</div><div class="val" data-count="8750" data-prefix="£">£0</div><div class="delta up"><span class="arrow">▲</span> recurring, on Direct Debit</div></div>
+    </div>
+    <div class="grid cols-2">
+      <div class="card card-pad">
+        <div class="card-head"><h3>In-house membership engine</h3><span class="chip chip-good">grows itself</span></div>
+        <div style="font-size:12.5px;color:var(--ink-soft)">Members vs target this year</div>
+        <div class="uda-bar"><div class="uda-fill" data-uda="78"></div></div>
+        <div style="display:flex;justify-content:space-between;margin:8px 0 16px;font-size:12.5px"><span><b>412</b> / 525 members</span><span class="chip chip-good">pace: ahead</span></div>
+        <div class="cop-row"><span style="flex:1">New-patient → member nudges</span><span class="chip chip-good">9 joined this week</span></div>
+        <div class="cop-row"><span style="flex:1">At-risk members (churn predicted)</span><span class="chip chip-warn">6 flagged · win-back sent</span></div>
+        <div class="cop-row"><span style="flex:1">Failed Direct Debits</span><span class="chip chip-primary">auto-chased &amp; recovered</span></div>
+        <div class="cop-row"><span style="flex:1">Annual renewals</span><span class="chip chip-good">auto, on time</span></div>
+        <div class="cop-row"><span style="flex:1">20% member discount at checkout</span><span class="chip chip-primary">automatic</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div class="card card-pad">
+          <div class="card-head"><h3>Private growth copilot</h3><span class="chip chip-primary">+30%/yr sector growth</span></div>
+          <div class="seg">
+            <div class="seg-row"><div style="flex:1"><div style="font-size:13.5px;font-weight:600">Plan members</div><div class="seg-bar-track" style="margin-top:8px"><div class="seg-bar-fill" data-w="82" style="width:0%;background:var(--good)"></div></div></div><b style="font-size:14px">410</b></div>
+            <div class="seg-row"><div style="flex:1"><div style="font-size:13.5px;font-weight:600">Invisalign starts (this quarter)</div><div class="seg-bar-track" style="margin-top:8px"><div class="seg-bar-fill" data-w="48" style="width:0%;background:var(--primary)"></div></div></div><b style="font-size:14px">23</b></div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:14px;width:100%;justify-content:center" onclick="go('twin')">Model adding a Saturday / a hygienist →</button>
+        </div>
+        <div class="insight">
+          <div class="spark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7fe3ec" stroke-width="1.8"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></div>
+          <div><h4>Built for a private practice like yours</h4><p>No NHS, no UDA paperwork — Enamel grows your in-house Dental Care Membership, keeps Direct Debits healthy, and turns more Invisalign enquiries into starts. Pure private-revenue growth.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CRM & DATA (parity + migration) ===== -->
+  <section class="view" id="view-crm">
+    <div class="insight" style="margin-bottom:18px">
+      <div class="spark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7fe3ec" stroke-width="1.8"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/></svg></div>
+      <div><h4>A full AI CRM — everything your current system does, plus an AI that runs it</h4><p>Enamel covers every module your current CRM/PMS has — patients, diary, plans, recalls, comms and billing — then adds an autonomous AI team on top. Keep your current system and overlay it, or move fully to Enamel. Your call.</p></div>
+    </div>
+    <div class="grid cols-2">
+      <div class="card card-pad">
+        <div class="card-head"><h3>Full CRM parity</h3><span class="chip chip-good">every module covered</span></div>
+        <div id="parity-list"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div class="card card-pad">
+          <div class="card-head"><h3>Migrate in ~2 weeks</h3><span class="chip chip-primary">white-glove</span></div>
+          <div class="timeline">
+            <div class="tl-item done"><div class="tl-t">Connect your system</div><div class="tl-s">Dentally, SOE/EXACT, Dentrix, Open Dental, Carestack — or Salesforce/HubSpot/Pabau</div></div>
+            <div class="tl-item done"><div class="tl-t">Import patients, history &amp; ledgers</div><div class="tl-s">Records, treatment plans, recalls, balances — mapped &amp; de-duplicated</div></div>
+            <div class="tl-item done"><div class="tl-t">Verify &amp; reconcile</div><div class="tl-s">Side-by-side check; nothing goes live until it matches</div></div>
+            <div class="tl-item pending"><div class="tl-t">Go live — overlay or full replace</div><div class="tl-s">Keep your PMS and sync, or run entirely on Enamel</div></div>
+          </div>
+        </div>
+        <div class="card card-pad">
+          <div class="card-head"><h3>Two-way sync &amp; sources</h3></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <span class="chip chip-good">Dentally</span><span class="chip chip-accent">SOE / EXACT</span><span class="chip chip-grey">Open Dental</span><span class="chip chip-grey">Dentrix</span><span class="chip chip-grey">Carestack</span><span class="chip chip-grey">Salesforce</span><span class="chip chip-grey">HubSpot</span><span class="chip chip-grey">Pabau</span>
+          </div>
+          <p style="font-size:12.5px;color:var(--ink-soft);margin-top:12px">Real-time, two-way — so nothing is ever double-keyed and your team stops retyping. See the full breakdown in the <b>CRM &amp; Integration</b> PDF.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PATIENT EXPERIENCE (the patient's POV) ===== -->
+  <section class="view" id="view-patientexp">
+    <div class="insight" style="margin-bottom:18px">
+      <div class="spark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7fe3ec" stroke-width="1.8"><path d="M19 14c1.5-1.5 3-3.3 3-5.5A4.5 4.5 0 0 0 12 5 4.5 4.5 0 0 0 2 8.5c0 2.2 1.5 4 3 5.5l7 7z"/></svg></div>
+      <div>
+        <h4>This is what your patients feel</h4>
+        <p>The same practice, seen from the patient's phone. Every message below is sent automatically — in their own language, branded as your practice, at any hour — and your team does nothing. Patients feel genuinely looked after, so they turn up, say yes and come back.</p>
+      </div>
+    </div>
+    <div class="grid cols-2">
+      <div class="card card-pad" style="background:var(--surface-2)">
+        <div class="phone">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="wa-head"><div class="wa-ava">CH</div><div><div class="wa-name">Coach House Dental</div><div class="wa-on">● online · replies instantly</div></div></div>
+            <div class="wa-body" id="pexp-body"></div>
+            <div class="wa-foot"><div class="wa-in">Message…</div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+          </div>
+        </div>
+        <p style="font-size:12px;color:var(--ink-soft);text-align:center;margin-top:12px">Sarah's actual thread — booking, reassurance, care &amp; recall, all from one number.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div class="card card-pad">
+          <div class="card-head"><h3>The journey · all automatic</h3><span class="chip chip-primary">zero staff time</span></div>
+          <div class="timeline">
+            <div class="tl-item done"><div class="tl-t">Cracked tooth — booked in minutes</div><div class="tl-s">WhatsApp · answered instantly, any hour</div></div>
+            <div class="tl-item done"><div class="tl-t">Confirmation, directions &amp; pre-visit form</div><div class="tl-s">Sent the moment she booked</div></div>
+            <div class="tl-item done"><div class="tl-t">Felt nervous about cost → reassurance + finance</div><div class="tl-s">Anxiety noticed and handled gently</div></div>
+            <div class="tl-item done"><div class="tl-t">Plain-English treatment summary</div><div class="tl-s">Sent straight after her visit</div></div>
+            <div class="tl-item done"><div class="tl-t">Post-op check-in next morning</div><div class="tl-s">"How are you feeling?" — escalates if she's sore</div></div>
+            <div class="tl-item done"><div class="tl-t">6-month recall</div><div class="tl-s">Booked her usual slot in two taps</div></div>
+            <div class="tl-item pending"><div class="tl-t">Gentle review request</div><div class="tl-s">Only asked because she had a great visit</div></div>
+          </div>
+        </div>
+        <div class="card card-pad">
+          <div class="card-head"><h3>How patients feel about it</h3></div>
+          <div class="stat-strip" style="margin:0">
+            <div class="stat-cell"><div class="v">4.9★</div><div class="l">average review</div></div>
+            <div class="stat-cell"><div class="v">92%</div><div class="l">would recommend</div></div>
+            <div class="stat-cell"><div class="v">&lt;1 min</div><div class="l">reply, any hour</div></div>
+            <div class="stat-cell"><div class="v">30+</div><div class="l">languages</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="note">Enamel · demo build · sample data, not connected to live patient records. Brand name is a placeholder.</div>
+</main>
+
+<!-- ============ GUIDED TOUR BAR ============ -->
+<div class="tour-bar" id="tour-bar">
+  <div class="tour-prog"><div class="tour-prog-fill" id="tour-prog"></div></div>
+  <div class="tour-row">
+    <div class="tour-step" id="tour-step">1 / 11</div>
+    <div class="tour-txt"><b id="tour-title">…</b><span id="tour-desc">…</span></div>
+    <div class="tour-ctrl">
+      <button id="tour-pause" onclick="tourPauseToggle()" title="Pause / resume">⏸</button>
+      <button onclick="tourNext()" title="Next">⏭</button>
+      <button onclick="exitTour()" title="Exit tour">✕</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL ============ -->
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+/* ---------------- data ---------------- */
+const AVA_COLORS=["#10b0bd","#6366f1","#0e9f6e","#f59e0b","#ef4444","#8b5cf6","#0ea5e9","#ec4899"];
+function avaColor(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%AVA_COLORS.length;return AVA_COLORS[h];}
+function initials(n){return n.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();}
+
+const revData=[
+  {m:"Jan",v:5900},{m:"Feb",v:7000},{m:"Mar",v:7900},
+  {m:"Apr",v:8800},{m:"May",v:9800},{m:"Jun",v:12000}
+];
+
+const calls=[
+  {t:"09:12",name:"Sarah Thompson",type:"New patient enquiry",out:"Booked new-patient exam · Wed 9:30",status:"AI handled",chip:"chip-primary"},
+  {t:"08:47",name:"Charlotte Evans",type:"Missed call · after hours (8:47pm)",out:"Recovered by SMS → Invisalign consult booked",status:"Recovered · £3,400",chip:"chip-good",modal:"charlotte"},
+  {t:"22:30",name:"David Wright",type:"Reschedule",out:"Moved hygiene to Tue 4:00pm",status:"AI handled",chip:"chip-primary"},
+  {t:"Yest 19:10",name:"Mohammed Khan",type:"Toothache · possible emergency",out:"Triaged urgent → escalated to on-call with summary",status:"Escalated",chip:"chip-warn"},
+  {t:"Yest 18:02",name:"Emily Hughes",type:"Whitening price enquiry",out:"Answered + sent price list → consult booked",status:"AI handled",chip:"chip-primary"},
+  {t:"Yest 13:40",name:"James O'Connor",type:"Missed call · line busy",out:"Recovered by call-back → hygiene rebooked",status:"Recovered · £85",chip:"chip-good"},
+  {t:"Sun 11:20",name:"Aisha Begum",type:"New patient · composite bonding",out:"Booked consult Sat + deposit link sent",status:"After hours · £1,500",chip:"chip-good"}
+];
+
+const recallSegs=[
+  {label:"Overdue 12m+ · high clinical risk",n:64,val:"£41,800",w:88,col:"var(--bad)"},
+  {label:"Overdue 6–12 months",n:92,val:"£33,200",w:64,col:"var(--warn)"},
+  {label:"Due this month",n:140,val:"scheduled",w:40,col:"var(--primary)"}
+];
+const recallPatients=[
+  {name:"James O'Connor",sub:"Last seen 14 mo ago · perio maintenance due",risk:"High",val:"£420/yr",rc:"chip-bad"},
+  {name:"Priya Patel",sub:"Lapsed 9 mo · implant review overdue",risk:"High",val:"£2,400",rc:"chip-bad"},
+  {name:"Tom Fletcher",sub:"Lapsed 7 mo · hygiene + exam",risk:"Med",val:"£160",rc:"chip-warn"},
+  {name:"Charlotte Evans",sub:"Lapsed 8 mo · whitening interest",risk:"Med",val:"£350",rc:"chip-warn"}
+];
+const recallFunnel=[
+  {label:"Contacted",n:256,w:100,col:"#10b0bd"},
+  {label:"Replied",n:138,w:54,col:"#6366f1"},
+  {label:"Booked",n:71,w:28,col:"#0e9f6e"}
+];
+
+const plans=[
+  {name:"James Brook",sub:"Invisalign Comprehensive",val:"£4,200",chip:"Nudge 2 of 3 · replied",cc:"chip-primary"},
+  {name:"Olivia Mason",sub:"Invisalign + whitening",val:"£3,600",chip:"Consult booked",cc:"chip-good"},
+  {name:"Hannah Clarke",sub:"Invisalign Lite",val:"£2,800",chip:"Finance options sent",cc:"chip-accent"},
+  {name:"Priya Patel",sub:"Single implant · UR6",val:"£2,400",chip:"Nudge 2 of 3 · replied",cc:"chip-primary",modal:"priya"},
+  {name:"Daniel Cole",sub:"Crown + root canal · LL6",val:"£1,350",chip:"Awaiting finance",cc:"chip-warn"},
+  {name:"Sophie Turner",sub:"Composite bonding · 6 units",val:"£1,500",chip:"Before/afters sent",cc:"chip-primary"}
+];
+const planFunnel=[
+  {label:"Presented",n:112,w:100,col:"#10b0bd"},
+  {label:"Followed up",n:96,w:86,col:"#6366f1"},
+  {label:"Accepted",n:54,w:48,col:"#0e9f6e"}
+];
+
+const risks=[
+  {name:"Mohammed Khan",sub:"Sat 09:00 · hygiene · 82% risk",pct:82,col:"var(--bad)",status:"2 reminders + call → confirmed ✓",sc:"chip-good"},
+  {name:"Lucy Adams",sub:"Wed 16:30 · exam · 64% risk",pct:64,col:"var(--warn)",status:"Extra reminder sent",sc:"chip-warn"},
+  {name:"Daniel Cole",sub:"Thu 11:00 · crown fit · 58% risk",pct:58,col:"var(--warn)",status:"Backup lined up from waitlist",sc:"chip-primary"},
+  {name:"Grace Miller",sub:"Fri 15:15 · new patient · 71% risk",pct:71,col:"var(--bad)",status:"Confirmation pending",sc:"chip-grey"}
+];
+
+const feedPool=[
+  {ic:"phone",tint:"tint-primary",txt:"Recovered missed call from <b>Charlotte Evans</b> → Invisalign consult booked (Thu 2:30pm)"},
+  {ic:"refresh",tint:"tint-accent",txt:"Reactivated lapsed patient <b>James O'Connor</b> (overdue 14 mo) → hygiene booked"},
+  {ic:"check",tint:"tint-money",txt:"Treatment-plan nudge replied to by <b>Priya Patel</b> — £2,400 implant plan"},
+  {ic:"calendar",tint:"tint-primary",txt:"Filled cancellation gap (Fri 10:00) from waitlist — <b>Tom Fletcher</b>"},
+  {ic:"shield",tint:"tint-warn",txt:"Flagged high no-show risk: <b>Grace Miller</b> (Fri 3:15pm) → extra reminder sent"},
+  {ic:"money",tint:"tint-money",txt:"Chased outstanding balance £240 from <b>Robert Hayes</b> — settled"},
+  {ic:"note",tint:"tint-accent",txt:"Drafted clinical note from dictation for <b>Dr. Mirza</b> — composite bonding"},
+  {ic:"phone",tint:"tint-primary",txt:"Answered after-hours call (10:42pm) — <b>Aisha Begum</b> booked new-patient consult"},
+  {ic:"check",tint:"tint-money",txt:"<b>James Brook</b> accepted Invisalign plan (£4,200) — deposit paid"},
+];
+const ICONS={
+  phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L16 13l5 1v5c0 1-1 2-2 2A16 16 0 0 1 3 7c0-1 1-3 2-3z"/></svg>',
+  refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 6 9 17l-5-5"/></svg>',
+  calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2 4 5v6c0 5 3.5 8.5 8 11 4.5-2.5 8-6 8-11V5z"/></svg>',
+  money:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
+  note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>'
+};
+const TINT_FEED={tint:"feed-dot"};
+const TINT_BG={"tint-primary":"var(--primary-wash)","tint-accent":"var(--accent-wash)","tint-money":"var(--good-wash)","tint-warn":"var(--warn-wash)"};
+const TINT_FG={"tint-primary":"var(--primary-deep)","tint-accent":"var(--accent)","tint-money":"var(--money)","tint-warn":"#b9770a"};
+
+/* ---------------- render helpers ---------------- */
+function ava(name){const c=avaColor(name);return `<div class="ava-circ" style="background:${c}">${initials(name)}</div>`;}
+
+function renderBars(){
+  const max=Math.max(...revData.map(d=>d.v));
+  const el=document.getElementById("rev-bars");
+  el.innerHTML=revData.map((d,i)=>{
+    const cur=i===revData.length-1?" cur":"";
+    return `<div class="bar-col"><div class="bar${cur}" data-h="${(d.v/max*100).toFixed(0)}" style="height:0%">
+      <span class="bar-val">£${(d.v/1000).toFixed(1)}k</span></div>
+      <span class="bar-label">${d.m}</span></div>`;
+  }).join("");
+}
+function animateBars(){
+  document.querySelectorAll("#rev-bars .bar").forEach((b,i)=>{
+    setTimeout(()=>{b.style.height=b.dataset.h+"%";},80*i);
+  });
+}
+
+function renderCalls(){
+  document.getElementById("calls-list").innerHTML=calls.map(c=>{
+    const click=c.modal?` class="list-row click" onclick="openCall('${c.modal}')"`:` class="list-row"`;
+    return `<div${click}>${ava(c.name)}
+      <div class="row-main"><div class="row-name">${c.name}</div><div class="row-sub">${c.t} · ${c.type}</div>
+      <div class="row-sub" style="color:var(--ink)">${c.out}</div></div>
+      <div class="row-right"><span class="chip ${c.chip}">${c.status}</span></div></div>`;
+  }).join("");
+}
+
+function renderRecalls(){
+  document.getElementById("recall-segs").innerHTML=recallSegs.map(s=>`
+    <div class="seg-row"><div style="flex:1">
+      <div style="font-size:13.5px;font-weight:600">${s.label}</div>
+      <div style="font-size:12px;color:var(--ink-soft);margin-top:3px">${s.n} patients · <b style="color:var(--money)">${s.val}</b></div>
+      <div class="seg-bar-track" style="margin-top:8px"><div class="seg-bar-fill" data-w="${s.w}" style="width:0%;background:${s.col}"></div></div>
+    </div></div>`).join("");
+  document.getElementById("recall-list").innerHTML=recallPatients.map(p=>`
+    <div class="list-row click" onclick="openRecall('${p.name}','${p.sub}')">${ava(p.name)}
+      <div class="row-main"><div class="row-name">${p.name}</div><div class="row-sub">${p.sub}</div></div>
+      <div class="row-right"><span class="chip ${p.rc}">${p.risk} risk</span><div class="row-sub money" style="margin-top:4px">${p.val}</div></div></div>`).join("");
+  renderFunnel("recall-funnel",recallFunnel);
+}
+
+function renderFunnel(id,data){
+  const max=data[0].n;
+  document.getElementById(id).innerHTML=data.map(s=>`
+    <div class="funnel-step">
+      <div class="funnel-bar" style="background:${s.col};width:0%" data-w="${(s.n/max*100).toFixed(0)}">${s.n}</div>
+      <div class="funnel-meta"><b>${s.label}</b></div>
+    </div>`).join("");
+}
+function animateFunnel(id){document.querySelectorAll("#"+id+" .funnel-bar").forEach((b,i)=>setTimeout(()=>b.style.width=Math.max(b.dataset.w,18)+"%",100*i));}
+
+function renderPlans(){
+  document.getElementById("plan-list").innerHTML=plans.map(p=>{
+    const click=p.modal?` class="list-row click" onclick="openPlan('${p.modal}')"`:` class="list-row"`;
+    return `<div${click}>${ava(p.name)}
+      <div class="row-main"><div class="row-name">${p.name}</div><div class="row-sub">${p.sub}</div></div>
+      <div class="row-right"><div class="money" style="font-size:15px">${p.val}</div><div style="margin-top:4px"><span class="chip ${p.cc}">${p.chip}</span></div></div></div>`;
+  }).join("");
+  renderFunnel("plan-funnel",planFunnel);
+}
+
+function renderRisks(){
+  document.getElementById("risk-list").innerHTML=risks.map(r=>`
+    <div class="list-row">${ava(r.name)}
+      <div class="row-main"><div class="row-name">${r.name}</div><div class="row-sub">${r.sub}</div></div>
+      <div class="row-right" style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
+        <div style="display:flex;align-items:center;gap:6px"><span class="risk-dot" style="background:${r.col}"></span><b style="font-size:14px;color:${r.col}">${r.pct}%</b></div>
+        <span class="chip ${r.sc}">${r.status}</span></div></div>`).join("");
+}
+
+function renderFeed(){
+  const el=document.getElementById("feed");
+  const times=["just now","2m ago","6m ago","11m ago","18m ago","24m ago","31m ago","40m ago"];
+  el.innerHTML=feedPool.slice(0,7).map((f,i)=>feedItem(f,times[i])).join("");
+}
+function feedItem(f,time,isNew){
+  return `<div class="feed-item${isNew?' new':''}">
+    <div class="feed-dot" style="background:${TINT_BG[f.tint]};color:${TINT_FG[f.tint]}">${ICONS[f.ic]}</div>
+    <div><div class="feed-txt">${f.txt}</div><div class="feed-time">${time}</div></div></div>`;
+}
+let feedIdx=0;
+function pushFeed(){
+  const f=feedPool[(feedIdx++)%feedPool.length];
+  const el=document.getElementById("feed");
+  if(!el)return;
+  el.insertAdjacentHTML("afterbegin",feedItem(f,"just now",true));
+  // re-stamp older times
+  const items=el.querySelectorAll(".feed-time");
+  const stamps=["just now","1m ago","4m ago","8m ago","13m ago","19m ago","26m ago","34m ago","41m ago"];
+  items.forEach((t,i)=>{if(i>0)t.textContent=stamps[Math.min(i,stamps.length-1)];});
+  while(el.children.length>8)el.removeChild(el.lastChild);
+}
+
+/* ---------------- count up ---------------- */
+function countUp(el){
+  const target=parseFloat(el.dataset.count);
+  const dec=parseInt(el.dataset.dec||"0");
+  const pre=el.dataset.prefix||"";const suf=el.dataset.suffix||"";
+  const dur=900;const start=performance.now();
+  function fmt(v){
+    let s=dec?v.toFixed(dec):Math.round(v).toLocaleString("en-GB");
+    return pre+s+suf;
+  }
+  function step(now){
+    let p=Math.min(1,(now-start)/dur);
+    p=1-Math.pow(1-p,3);
+    el.textContent=fmt(target*p);
+    if(p<1)requestAnimationFrame(step);else el.textContent=fmt(target);
+  }
+  requestAnimationFrame(step);
+}
+function animateView(view){
+  view.querySelectorAll("[data-count]").forEach(el=>{el.textContent=(el.dataset.prefix||"")+"0"+(el.dataset.suffix||"");countUp(el);});
+  view.querySelectorAll(".seg-bar-fill").forEach((b,i)=>setTimeout(()=>b.style.width=b.dataset.w+"%",120+60*i));
+  view.querySelectorAll(".uda-fill").forEach(b=>setTimeout(()=>b.style.width=b.dataset.uda+"%",250));
+}
+
+/* ---------------- gauge ---------------- */
+function animateGauge(){
+  const arc=document.getElementById("gauge-arc");const num=document.getElementById("gauge-num");
+  if(!arc)return;
+  const C=339,pct=87;const start=performance.now();
+  function step(now){
+    let p=Math.min(1,(now-start)/1100);p=1-Math.pow(1-p,3);
+    const cur=pct*p;
+    arc.style.strokeDashoffset=C-(C*cur/100);
+    num.textContent=Math.round(cur)+"%";
+    if(p<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ---------------- navigation ---------------- */
+const titles={
+  command:["Command Centre","Monday 15 June 2026 · Your AI team has been busy"],
+  copilot:["Practice Copilot","Ask anything — answered across your whole practice"],
+  patients:["Patient 360","One brain per patient — every signal in one place"],
+  patientexp:["Patient Experience","What your patients feel — booking, care and follow-up, all automatic"],
+  frontdesk:["AI Front Desk","Every call answered — day, night and weekends"],
+  recalls:["Recalls & Reactivation","Risk-based recalls and lapsed-patient win-back"],
+  treatment:["Treatment Plans","Turning presented treatment into accepted treatment"],
+  noshow:["No-show Shield","Predict, prevent, and back-fill empty chairs"],
+  revenue:["Revenue & Billing","Collections, balances, finance and plan revenue on autopilot"],
+  smartvisit:["Smart Visit","One recording → note, plan, explainer, claim and follow-up"],
+  concierge:["Patient Concierge","WhatsApp-first and multilingual — booking, finance and care, 24/7"],
+  capital:["Enamel Capital","Embedded finance — for your patients and your practice"],
+  reform:["Membership & Plans","Grow your in-house plan and private revenue — on autopilot"],
+  autopilot:["Autopilot","The autonomous opportunity engine — it finds and acts, you approve"],
+  twin:["Practice Digital Twin","Simulate the decision before you make it"],
+  crm:["CRM & Data","Everything your current CRM does — plus an AI that runs it"],
+  integrations:["Integrations","PMS-agnostic overlay · UK, EU & international · you set the autonomy"]
+};
+let firstLoad={command:true,frontdesk:true,recalls:true,treatment:true,noshow:true,integrations:true};
+function go(view){
+  document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.view===view));
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  const sec=document.getElementById("view-"+view);sec.classList.add("active");
+  document.getElementById("view-title").textContent=titles[view][0];
+  document.getElementById("view-sub").textContent=titles[view][1];
+  document.querySelector(".main").scrollTo({top:0,behavior:"smooth"});
+  animateView(sec);
+  if(view==="command"){animateBars();animateGauge();}
+  if(view==="recalls"){animateFunnel("recall-funnel");}
+  if(view==="treatment"){animateFunnel("plan-funnel");}
+  if(view==="smartvisit"){resetVisit();setTimeout(()=>playVisit(),450);}
+  if(view==="copilot"){const f=document.getElementById("cop-feed");if(f)f.scrollTop=f.scrollHeight;}
+  if(view==="twin"){twinUpdate();}
+}
+document.querySelectorAll(".nav-item").forEach(n=>n.addEventListener("click",()=>go(n.dataset.view)));
+
+/* ---------------- modals ---------------- */
+function openModal(html){document.getElementById("modal").innerHTML=html;document.getElementById("overlay").classList.add("open");}
+function closeModal(){document.getElementById("overlay").classList.remove("open");}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+
+function mHead(icon,title){return `<div class="modal-head"><div class="feed-dot" style="background:var(--primary-wash);color:var(--primary-deep)">${icon}</div><h3>${title}</h3><div class="x" onclick="closeModal()">✕</div></div>`;}
+
+function openCall(which){
+  if(which==="charlotte"){
+    openModal(mHead(ICONS.phone,"Recovered missed call · Charlotte Evans")+`
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--ink-soft);margin-bottom:6px">Missed at <b>8:47pm</b> (after hours). Enamel followed up by SMS in 12 seconds.</p>
+      <div class="chat">
+        <div class="bubble us"><div class="who">ENAMEL · RIVERSIDE DENTAL</div>Hi Charlotte, this is Coach House Dental — sorry we missed your call just now. How can we help? 😊</div>
+        <div class="bubble them"><div class="who">CHARLOTTE</div>Hi, I wanted to ask about Invisalign and maybe book a consultation</div>
+        <div class="bubble us"><div class="who">ENAMEL</div>Of course! Our Invisalign consultations are complimentary. I have <b>Thursday 2:30pm</b> or <b>Friday 11:00am</b> with Dr. Mirza — which suits you best?</div>
+        <div class="bubble them"><div class="who">CHARLOTTE</div>Thursday 2:30 please</div>
+        <div class="bubble us"><div class="who">ENAMEL</div>Booked ✓ I've sent a confirmation, directions and a short health form. See you Thursday, Charlotte!</div>
+      </div>
+      <div class="result-box"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0c7a3e" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+        <div><div class="v">£3,400</div><div class="l">consult booked · 0 staff minutes · while the practice was closed</div></div></div>
+    </div>`);
+  }
+}
+function openPlan(which){
+  if(which==="priya"){
+    openModal(mHead(ICONS.check,"Treatment follow-up · Priya Patel")+`
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--ink-soft);margin-bottom:8px">Single implant (UR6) · <b class="money">£2,400</b> · presented 18 days ago, not yet accepted.</p>
+      <div class="timeline">
+        <div class="tl-item done"><div class="tl-t">Day 0 · Plan presented in surgery</div><div class="tl-s">Summary + photos sent to Priya by email automatically</div></div>
+        <div class="tl-item done"><div class="tl-t">Day 3 · Gentle check-in</div><div class="tl-s">"Any questions about your implant plan?" — opened, no reply</div></div>
+        <div class="tl-item done"><div class="tl-t">Day 9 · Finance options</div><div class="tl-s">Sent 0% finance link (£200/mo) + what to expect video</div></div>
+        <div class="tl-item done"><div class="tl-t">Day 14 · Reassurance nudge</div><div class="tl-s">Patient story + "we've held a slot for you" — <b>replied 👍</b></div></div>
+        <div class="tl-item pending"><div class="tl-t">Next · Book or hand to team</div><div class="tl-s">Enamel will offer two appointment times today</div></div>
+      </div>
+      <div class="result-box"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0c7a3e" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <div><div class="v">£2,400</div><div class="l">re-engaged from a stalled plan — no chasing by your team</div></div></div>
+    </div>`);
+  }
+}
+function openRecall(name,sub){
+  openModal(mHead(ICONS.refresh,"Reactivation sequence · "+name)+`
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--ink-soft);margin-bottom:8px">${sub}</p>
+      <div class="timeline">
+        <div class="tl-item done"><div class="tl-t">Identified as high-value lapsed patient</div><div class="tl-s">Ranked by clinical risk + lifetime value, not just date</div></div>
+        <div class="tl-item done"><div class="tl-t">Personalised win-back message</div><div class="tl-s">"We've missed you — your check-up is overdue. Here's £0 to rebook your exam."</div></div>
+        <div class="tl-item done"><div class="tl-t">Channel chosen automatically</div><div class="tl-s">SMS first, email backup, call only if needed</div></div>
+        <div class="tl-item pending"><div class="tl-t">Awaiting reply → booking</div><div class="tl-s">Books straight into the diary with the right clinician</div></div>
+      </div>
+      <div class="result-box" style="background:var(--primary-wash);border-color:#bfe9ec">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--primary-deep)" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
+        <div><div class="v" style="color:var(--primary-deep)">Reactivating</div><div class="l" style="color:var(--primary-deep)">part of 256 lapsed patients in this month's win-back</div></div></div>
+    </div>`);
+}
+
+/* ---------------- "Run AI sweep" ---------------- */
+function runSweep(btn){
+  const orig=btn.innerHTML;btn.disabled=true;
+  btn.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin 1s linear infinite"><path d="M21 12a9 9 0 1 1-3-6.7"/></svg> Scanning…';
+  if(!document.getElementById("spin-style")){const s=document.createElement("style");s.id="spin-style";s.textContent="@keyframes spin{to{transform:rotate(360deg)}}";document.head.appendChild(s);}
+  let i=0;const t=setInterval(()=>{pushFeed();if(++i>=3){clearInterval(t);btn.disabled=false;btn.innerHTML=orig;
+    openModal(mHead(ICONS.refresh,"AI sweep complete")+`
+      <div class="modal-body">
+        <p style="font-size:13.5px;color:var(--ink-soft);margin-bottom:16px">Enamel scanned your diary, patient list and open plans. Here's what it found:</p>
+        <div class="list-row"><div class="feed-dot" style="background:var(--good-wash);color:var(--money)">${ICONS.refresh}</div><div class="row-main"><div class="row-name">14 lapsed high-value patients</div><div class="row-sub">Ready for reactivation</div></div><div class="row-right money">~£9,200</div></div>
+        <div class="list-row"><div class="feed-dot" style="background:var(--primary-wash);color:var(--primary-deep)">${ICONS.check}</div><div class="row-main"><div class="row-name">3 unaccepted implant plans</div><div class="row-sub">Due a follow-up nudge</div></div><div class="row-right money">£7,200</div></div>
+        <div class="list-row"><div class="feed-dot" style="background:var(--warn-wash);color:#b9770a">${ICONS.calendar}</div><div class="row-main"><div class="row-name">2 fillable gaps · Friday PM</div><div class="row-sub">Waitlist matches found</div></div><div class="row-right money">£540</div></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:18px" onclick="closeModal()">Action all 19 opportunities</button>
+        <p style="font-size:11.5px;color:var(--ink-faint);text-align:center;margin-top:10px">Demo — no messages are actually sent.</p>
+      </div>`);
+  }},650);
+}
+
+/* ---------------- Revenue & Billing ---------------- */
+const balances=[
+  {name:"Robert Hayes",sub:"Invoice #4821 · 24 days overdue",amt:"£2,400",st:"Reminder 2 · link opened",sc:"chip-warn"},
+  {name:"Tom Fletcher",sub:"Invoice #4810 · 31 days overdue",amt:"£420",st:"Promised to pay Fri",sc:"chip-accent"},
+  {name:"Lucy Adams",sub:"Invoice #4799 · 12 days",amt:"£180",st:"Payment link sent",sc:"chip-primary"},
+  {name:"Grace Miller",sub:"Invoice #4830 · 5 days",amt:"£95",st:"Reminder 1 sent",sc:"chip-grey"},
+  {name:"David Wright",sub:"Invoice #4775 · settled",amt:"£640",st:"Paid ✓",sc:"chip-good"}
+];
+function renderBalances(){
+  const el=document.getElementById("balance-list");if(!el)return;
+  el.innerHTML=balances.map(b=>`<div class="list-row">${ava(b.name)}
+    <div class="row-main"><div class="row-name">${b.name}</div><div class="row-sub">${b.sub}</div></div>
+    <div class="row-right"><div class="money" style="font-size:15px">${b.amt}</div><div style="margin-top:4px"><span class="chip ${b.sc}">${b.st}</span></div></div></div>`).join("");
+}
+
+/* ---------------- Practice Copilot ---------------- */
+const COP_SPARK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#04222a" stroke-width="2"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="3"/></svg>';
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+const copQA=[
+  {q:"Who should I call today to hit this month's target?",a:`<h5>You're £6,400 from June's target with 11 working days left.</h5>The 5 highest-value actions, ranked by likelihood × value:
+    <div class="cop-row"><div style="flex:1"><span class="b">Robert Hayes</span> · implant bridge <span class="cop-mini">£6,800</span><div class="row-sub">Nudge 1 opened — call today</div></div><span class="chip chip-good">call</span></div>
+    <div class="cop-row"><div style="flex:1"><span class="b">Priya Patel</span> · single implant <span class="cop-mini">£2,400</span><div class="row-sub">Replied to follow-up — ready to book</div></div><span class="chip chip-good">call</span></div>
+    <div class="cop-row"><div style="flex:1"><span class="b">Sophie Turner</span> · 4 veneers <span class="cop-mini">£3,600</span><div class="row-sub">Viewed before/afters twice</div></div><span class="chip chip-primary">text</span></div>
+    <div class="cop-row"><div style="flex:1"><span class="b">James O'Connor</span> · reactivation <span class="cop-mini">£420/yr</span><div class="row-sub">Lapsed 14mo, high value</div></div><span class="chip chip-primary">text</span></div>
+    <div class="cop-row"><div style="flex:1"><span class="b">Daniel Cole</span> · RCT + crown <span class="cop-mini">£1,400</span><div class="row-sub">Awaiting finance — send link</div></div><span class="chip chip-accent">finance</span></div>
+    <div class="result-box" style="margin-top:14px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0c7a3e" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><div><div class="v">+£8,900</div><div class="l">projected if all 5 are actioned today → ~102% of target</div></div></div>
+    <button class="btn btn-primary" style="margin-top:12px" id="cop-handoff">Hand all 5 to AI Front Desk →</button>`},
+  {q:"What's my biggest revenue leak right now?",a:`<h5>Three leaks, ~£194k of at-risk value:</h5>
+    <div class="cop-row"><div style="flex:1"><span class="b">Unaccepted treatment</span> · 58 open plans<div class="seg-bar-track" style="margin-top:7px"><div class="seg-bar-fill" style="width:100%;background:var(--bad)"></div></div></div><span class="money">£143,600</span></div>
+    <div class="cop-row"><div style="flex:1"><span class="b">Lapsed recalls</span> · 64 high-value patients<div class="seg-bar-track" style="margin-top:7px"><div class="seg-bar-fill" style="width:29%;background:var(--warn)"></div></div></div><span class="money">£41,800</span></div>
+    <div class="cop-row"><div style="flex:1"><span class="b">No-shows</span> · trailing 30 days<div class="seg-bar-track" style="margin-top:7px"><div class="seg-bar-fill" style="width:7%;background:var(--primary)"></div></div></div><span class="money">£8,900/mo</span></div>
+    <p style="margin-top:11px;font-size:13px;color:var(--ink-soft)">Fastest win: the 12 stalled plans over £2k. Want me to start follow-up sequences now?</p>`},
+  {q:"Why was May below target?",a:`<h5>May landed £5,200 (4%) under target. The drivers:</h5>
+    <div class="cop-row"><span style="flex:1">No-show rate spiked to 9% (10–18 May)</span><span class="chip chip-bad">−£3,100</span></div>
+    <div class="cop-row"><span style="flex:1">Hygienist annual leave — 38 fewer appts</span><span class="chip chip-warn">−£2,700</span></div>
+    <div class="cop-row"><span style="flex:1">Invisalign acceptance dipped to 41%</span><span class="chip chip-warn">−£2,400</span></div>
+    <div class="cop-row"><span style="flex:1">Reactivation campaign over-delivered</span><span class="chip chip-good">+£3,000</span></div>
+    <p style="margin-top:11px;font-size:13px;color:var(--ink-soft)">The no-show spike is already fixed (now 5.2%). To recover the gap, prioritise the 6 warm Invisalign follow-ups.</p>`},
+  {q:"Forecast this month's revenue",a:`<h5>June is tracking to ~£128,400 — about 96% of your £134k target.</h5>
+    <div class="cop-row"><span style="flex:1">Booked &amp; completed so far</span><span class="b">£86,200</span></div>
+    <div class="cop-row"><span style="flex:1">Scheduled (remaining diary)</span><span class="b">£31,400</span></div>
+    <div class="cop-row"><span style="flex:1">High-probability pipeline (AI-weighted)</span><span class="b">£10,800</span></div>
+    <div class="li-tot"><span>Forecast</span><span class="money">£128,400 ±£6k</span></div>
+    <p style="margin-top:11px;font-size:13px;color:var(--ink-soft)">Action today's 5 calls (+£8.9k) and you reach ~£137k — 102% of target.</p>`},
+  {q:"Which patients are most likely to leave?",a:`<h5>4 high-value patients show leaving signals:</h5>
+    <div class="cop-row"><div style="flex:1"><span class="b">James O'Connor</span><div class="row-sub">14mo lapsed, ignored 2 recalls — was a regular</div></div><span class="chip chip-bad">high</span></div>
+    <div class="cop-row"><div style="flex:1"><span class="b">Priya Patel</span><div class="row-sub">9mo gap + stalled £2.4k plan</div></div><span class="chip chip-warn">medium</span></div>
+    <div class="cop-row"><div style="flex:1"><span class="b">Emily Hughes</span><div class="row-sub">Left a 3★ review about wait times</div></div><span class="chip chip-warn">medium</span></div>
+    <div class="cop-row"><div style="flex:1"><span class="b">Mark Reilly</span><div class="row-sub">Declined last 2 recall offers</div></div><span class="chip chip-grey">watch</span></div>
+    <p style="margin-top:11px;font-size:13px;color:var(--ink-soft)">I can launch tailored win-backs for the top two now — both have high lifetime value.</p>`}
+];
+function renderCopilot(){
+  const sug=document.getElementById("cop-suggest");if(!sug)return;
+  sug.innerHTML=copQA.map((x,i)=>`<div class="s" data-i="${i}">${x.q}</div>`).join("");
+  sug.querySelectorAll(".s").forEach(el=>el.addEventListener("click",()=>copSend(copQA[el.dataset.i].q)));
+  const feed=document.getElementById("cop-feed");feed.innerHTML="";
+  appendCop("ai",`<h5>Good morning 👋 I've already reviewed last night's activity.</h5>Ask me anything about your practice — revenue, a patient, the schedule, performance. Try a suggestion below, or type your own.`);
+  const t=document.getElementById("cop-text"),btn=document.getElementById("cop-ask");
+  if(btn&&!btn._wired){btn._wired=1;btn.addEventListener("click",()=>{copSend(t.value);t.value="";});
+    t.addEventListener("keydown",e=>{if(e.key==="Enter"){copSend(t.value);t.value="";}});}
+}
+function appendCop(role,html){
+  const feed=document.getElementById("cop-feed");if(!feed)return;
+  const ai=role==="ai";
+  const av=ai?`<div class="cop-ava ai">${COP_SPARK}</div>`:`<div class="cop-ava me">You</div>`;
+  feed.insertAdjacentHTML("beforeend",`<div class="cop-msg ${ai?"":"user"}">${av}<div class="cop-bubble">${html}</div></div>`);
+  feed.scrollTop=feed.scrollHeight;
+  const h=document.getElementById("cop-handoff");
+  if(h&&!h._wired){h._wired=1;h.addEventListener("click",()=>{h.disabled=true;h.textContent="Queued ✓";
+    appendCop("ai",`<div class="result-box" style="margin:0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0c7a3e" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg><div><div class="v">5 tasks queued</div><div class="l">AI Front Desk will call/text today and book into the diary. Summary tonight.</div></div></div>`);});}
+}
+function showTyping(){const feed=document.getElementById("cop-feed");feed.insertAdjacentHTML("beforeend",`<div class="cop-msg" id="cop-typing"><div class="cop-ava ai">${COP_SPARK}</div><div class="cop-bubble"><div class="typing"><span></span><span></span><span></span></div></div></div>`);feed.scrollTop=feed.scrollHeight;}
+function removeTyping(){const t=document.getElementById("cop-typing");if(t)t.remove();}
+function routeCop(t){t=t.toLowerCase();
+  if(/target|call today|who.*call|hit/.test(t))return copQA[0].a;
+  if(/leak|losing|lose money|biggest|where.*money/.test(t))return copQA[1].a;
+  if(/why|down|below|last month|may|miss/.test(t))return copQA[2].a;
+  if(/forecast|predict|projection|end of month|on track/.test(t))return copQA[3].a;
+  if(/leav|churn|risk of leaving|lose patient|at risk/.test(t))return copQA[4].a;
+  return `<p>In the live product I'd answer that from your real data. For this demo, try one of the suggested questions — e.g. <b>biggest revenue leak</b>, <b>this month's forecast</b>, or <b>who to call today</b>.</p>`;}
+function copSend(text){text=(text||"").trim();if(!text)return;
+  appendCop("user",escapeHtml(text));
+  const exact=copQA.find(x=>x.q.toLowerCase()===text.toLowerCase());
+  const ans=exact?exact.a:routeCop(text);
+  showTyping();setTimeout(()=>{removeTyping();appendCop("ai",ans);},1000);}
+
+/* ---------------- Smart Visit ---------------- */
+function resetVisit(){
+  document.querySelectorAll("#view-smartvisit .pipe-node").forEach(n=>n.classList.remove("active","done"));
+  document.querySelectorAll("#view-smartvisit .pipe-line").forEach(l=>l.classList.remove("done"));
+  document.querySelectorAll("#view-smartvisit .artifact").forEach(a=>a.classList.remove("show"));
+}
+function playVisit(btn){
+  resetVisit();
+  const nodes=[...document.querySelectorAll("#view-smartvisit .pipe-node")];
+  const lines=[...document.querySelectorAll("#view-smartvisit .pipe-line")];
+  const arts=[...document.querySelectorAll("#view-smartvisit .artifact")];
+  if(btn)btn.disabled=true;let i=0;
+  (function next(){
+    if(i>0){nodes[i-1].classList.remove("active");nodes[i-1].classList.add("done");if(lines[i-1])lines[i-1].classList.add("done");}
+    if(i>=nodes.length){if(btn)btn.disabled=false;return;}
+    nodes[i].classList.add("active");
+    if(i>=1&&arts[i-1]){const a=arts[i-1];setTimeout(()=>a.classList.add("show"),350);}
+    i++;setTimeout(next,900);
+  })();
+}
+
+/* ---------------- Patient 360 ---------------- */
+const RC={High:"var(--bad)",Med:"var(--warn)",Low:"var(--good)"};
+const patients360=[
+  {id:"priya",name:"Priya Patel",listSub:"£8,600 · plan open",value:"£8,600 lifetime",
+   tags:[{t:"High value",c:"chip-good"},{t:"Lapsing · 9mo",c:"chip-warn"},{t:"Plan open £2,400",c:"chip-accent"}],
+   stats:{visits:"14",last:"9 mo ago",risk:"Low",balance:"£0",openPlan:"£2,400"},
+   nba:{pct:78,action:"Call Priya & offer 2 times",text:"Priya replied 👍 to her implant follow-up but hasn't booked, she's 9 months overdue for a check-up, and her last inbound call went unanswered. Best action: call today, offer Thu 2:30pm / Fri 11:00am, and mention 0% finance (£200/mo)."},
+   timeline:[
+     {ic:"refresh",tint:"tint-accent",t:"Follow-up nudge — replied 👍",s:"Finance options + what-to-expect sent",when:"1d ago"},
+     {ic:"phone",tint:"tint-warn",t:"Missed her call (after hours)",s:"Auto follow-up SMS sent",when:"3d ago"},
+     {ic:"check",tint:"tint-money",t:"Implant plan presented — UR6",s:"£2,400 · single implant + crown",when:"18d ago"},
+     {ic:"calendar",tint:"tint-primary",t:"Check-up overdue",s:"9 months since last recall",when:"flagged"},
+     {ic:"note",tint:"tint-primary",t:"Last clinical visit",s:"Exam + hygiene · no issues",when:"9mo ago"}]},
+  {id:"robert",name:"Robert Hayes",listSub:"£15,200 · £2.4k balance",value:"£15,200 lifetime",
+   tags:[{t:"High value",c:"chip-good"},{t:"Plan open £6,800",c:"chip-accent"},{t:"Balance £2,400",c:"chip-warn"}],
+   stats:{visits:"31",last:"3 wk ago",risk:"Low",balance:"£2,400",openPlan:"£6,800"},
+   nba:{pct:64,action:"Call: finance + settle balance",text:"Robert has a £6,800 implant-bridge plan (nudge 1 opened) AND a £2,400 balance 24 days overdue. Best action: one call — discuss finance for the bridge and settle the balance with a single payment link. Two problems, one conversation."},
+   timeline:[
+     {ic:"money",tint:"tint-warn",t:"Balance reminder 2 — link opened",s:"£2,400 outstanding, not yet paid",when:"2d ago"},
+     {ic:"check",tint:"tint-money",t:"Implant bridge plan presented",s:"£6,800 · lower arch",when:"10d ago"},
+     {ic:"note",tint:"tint-primary",t:"Crown fit completed",s:"UR4 · uneventful",when:"3wk ago"},
+     {ic:"calendar",tint:"tint-primary",t:"Regular attender",s:"31 visits over 6 years",when:"history"}]},
+  {id:"james",name:"James O'Connor",listSub:"£3,100 · lapsed 14mo",value:"£3,100 lifetime",
+   tags:[{t:"Lapsing · 14mo",c:"chip-bad"},{t:"Was a regular",c:"chip-grey"}],
+   stats:{visits:"19",last:"14 mo ago",risk:"High",balance:"£0",openPlan:"—"},
+   nba:{pct:71,action:"Launch win-back now",text:"James is 14 months overdue with a strong attendance history before lapsing — a classic recoverable patient. Best action: a personalised win-back with a free exam offer; perio maintenance is also due. Patients like him reactivate ~71% of the time."},
+   timeline:[
+     {ic:"refresh",tint:"tint-accent",t:"Reactivation message — opened",s:"Win-back campaign, June",when:"2d ago"},
+     {ic:"calendar",tint:"tint-warn",t:"Perio maintenance overdue",s:"Risk of progression",when:"flagged"},
+     {ic:"note",tint:"tint-primary",t:"Last visit",s:"Hygiene + exam",when:"14mo ago"}]},
+  {id:"charlotte",name:"Charlotte Evans",listSub:"new · Invisalign consult",value:"£600 to date",
+   tags:[{t:"New patient",c:"chip-primary"},{t:"Invisalign interest",c:"chip-accent"}],
+   stats:{visits:"1",last:"booked Thu",risk:"Low",balance:"£0",openPlan:"£3,400"},
+   nba:{pct:85,action:"Send pre-consult pack",text:"Charlotte booked an Invisalign consult (Thu 2:30pm) after an after-hours SMS recovery. Best action: send the pre-consult info + a clear-aligner explainer now to maximise case acceptance before she arrives."},
+   timeline:[
+     {ic:"phone",tint:"tint-money",t:"Missed call recovered → consult booked",s:"After-hours SMS · £3,400 potential",when:"3d ago"},
+     {ic:"refresh",tint:"tint-accent",t:"Invisalign explainer sent",s:"Opened twice",when:"2d ago"}]},
+  {id:"daniel",name:"Daniel Cole",listSub:"£4,800 · plan open £1.4k",value:"£4,800 lifetime",
+   tags:[{t:"Plan open £1,400",c:"chip-accent"},{t:"Awaiting finance",c:"chip-warn"}],
+   stats:{visits:"8",last:"today",risk:"Med",balance:"£0",openPlan:"£1,400"},
+   nba:{pct:69,action:"Send 0% finance link",text:"Daniel consented to RCT + crown at today's visit but hasn't booked. He's price-sensitive. Best action: send the 0% finance option (£58/mo) plus two appointment times while it's fresh."},
+   timeline:[
+     {ic:"note",tint:"tint-primary",t:"Visit captured — RCT + crown",s:"Consent given · plan generated",when:"today"},
+     {ic:"check",tint:"tint-money",t:"Treatment plan created",s:"£1,400 · RCT + e.max crown",when:"today"},
+     {ic:"money",tint:"tint-warn",t:"Finance link pending",s:"Awaiting patient decision",when:"now"}]}
+];
+function renderPatients360(){
+  const list=document.getElementById("p360-list");if(!list)return;
+  list.innerHTML=patients360.map(p=>`<div class="p360-item" data-id="${p.id}">${ava(p.name)}
+    <div class="row-main"><div class="row-name">${p.name}</div><div class="row-sub">${p.listSub}</div></div></div>`).join("");
+  list.querySelectorAll(".p360-item").forEach(el=>el.addEventListener("click",()=>selectP360(el.dataset.id)));
+  selectP360(patients360[0].id);
+}
+function selectP360(id){
+  const p=patients360.find(x=>x.id===id);if(!p)return;
+  document.querySelectorAll("#p360-list .p360-item").forEach(el=>el.classList.toggle("sel",el.dataset.id===id));
+  document.getElementById("p360-detail").innerHTML=p360Detail(p);
+}
+function p360Detail(p){
+  const rc=RC[p.stats.risk]||"var(--ink)";
+  return `<div class="p360-head">
+    <div class="ava-circ big" style="background:${avaColor(p.name)}">${initials(p.name)}</div>
+    <div style="flex:1"><div style="font-size:19px;font-weight:750">${p.name}</div>
+      <div class="row-sub">${p.value} · ${p.stats.visits} visits</div>
+      <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${p.tags.map(t=>`<span class="chip ${t.c}">${t.t}</span>`).join("")}</div></div></div>
+    <div class="stat-strip">
+      <div class="stat-cell"><div class="v">${p.stats.last}</div><div class="l">last seen</div></div>
+      <div class="stat-cell"><div class="v" style="color:${rc}">${p.stats.risk}</div><div class="l">no-show risk</div></div>
+      <div class="stat-cell"><div class="v">${p.stats.balance}</div><div class="l">balance</div></div>
+      <div class="stat-cell"><div class="v money">${p.stats.openPlan}</div><div class="l">open plan</div></div></div>
+    <div class="insight" style="margin-bottom:18px">
+      <div class="spark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7fe3ec" stroke-width="1.8"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></div>
+      <div><h4>AI next best action · ${p.nba.pct}% likely to convert</h4><p>${p.nba.text}</p>
+      <button class="cta" onclick="this.textContent='Queued for AI Front Desk ✓';this.disabled=true">${p.nba.action} →</button></div></div>
+    <div class="card-head"><h3>Everything Enamel knows · one timeline</h3><span class="chip chip-primary">cross-domain</span></div>
+    ${p.timeline.map(e=>`<div class="list-row"><div class="feed-dot" style="background:${TINT_BG[e.tint]};color:${TINT_FG[e.tint]}">${ICONS[e.ic]}</div>
+      <div class="row-main"><div class="row-name">${e.t}</div><div class="row-sub">${e.s}</div></div>
+      <div class="row-right"><span class="row-sub">${e.when}</span></div></div>`).join("")}`;
+}
+function filterP360(q){
+  q=(q||"").toLowerCase();
+  document.querySelectorAll("#p360-list .p360-item").forEach(el=>{
+    const p=patients360.find(x=>x.id===el.dataset.id);
+    el.style.display=p.name.toLowerCase().includes(q)?"flex":"none";});
+}
+
+/* ---------------- Patient Concierge ---------------- */
+const conciergeConvo={
+  en:[
+    {who:"them",t:"Hi, can I book a check-up this week?"},
+    {who:"us",t:"Hi 👋 Yes — Wednesday 10:00 or Thursday 16:30 with Dr. Mirza. Which suits?"},
+    {who:"them",t:"Thursday 16:30, please."},
+    {who:"us",t:"Booked ✓ Invite + directions sent. You can also spread any treatment over 0% finance. See you Thursday!"}],
+  es:[
+    {who:"them",t:"Hola, ¿puedo reservar una revisión esta semana?"},
+    {who:"us",t:"¡Hola! 👋 Sí — miércoles 10:00 o jueves 16:30 con la Dra. Mirza. ¿Cuál prefiere?"},
+    {who:"them",t:"El jueves a las 16:30, por favor."},
+    {who:"us",t:"Reservado ✓ Le envié la invitación y la dirección. También puede financiar el tratamiento al 0%. ¡Hasta el jueves!"}],
+  fr:[
+    {who:"them",t:"Bonjour, puis-je prendre un rendez-vous de contrôle cette semaine ?"},
+    {who:"us",t:"Bonjour 👋 Oui — mercredi 10h00 ou jeudi 16h30 avec le Dr Mirza. Que préférez-vous ?"},
+    {who:"them",t:"Jeudi 16h30, s'il vous plaît."},
+    {who:"us",t:"C'est réservé ✓ Invitation et itinéraire envoyés. Vous pouvez aussi régler en 0% sans frais. À jeudi !"}],
+  pl:[
+    {who:"them",t:"Dzień dobry, czy mogę umówić się na przegląd w tym tygodniu?"},
+    {who:"us",t:"Dzień dobry 👋 Tak — środa 10:00 lub czwartek 16:30 u dr Mirza. Co Pani pasuje?"},
+    {who:"them",t:"Czwartek 16:30 poproszę."},
+    {who:"us",t:"Zarezerwowane ✓ Wysłałem zaproszenie i adres. Leczenie można rozłożyć na raty 0%. Do czwartku!"}],
+  ar:[
+    {who:"them",t:"مرحبًا، هل يمكنني حجز موعد فحص هذا الأسبوع؟"},
+    {who:"us",t:"مرحبًا 👋 نعم — الأربعاء 10:00 أو الخميس 16:30 مع د. شاه. أيهما يناسبك؟"},
+    {who:"them",t:"الخميس 16:30 من فضلك."},
+    {who:"us",t:"تم الحجز ✓ أرسلت لك الدعوة والعنوان، ويمكنك تقسيط العلاج بدون فوائد. أراك الخميس!"}]
+};
+function renderConcierge(lang){
+  lang=lang||"en";const c=conciergeConvo[lang]||conciergeConvo.en;const rtl=lang==="ar";
+  const body=document.getElementById("wa-body");if(!body)return;
+  body.innerHTML=c.map(m=>`<div class="wa-msg wa-${m.who}"${rtl?' dir="rtl"':''}>${m.t}</div>`).join("");
+  document.querySelectorAll("#lang-pills .lang").forEach(el=>el.classList.toggle("active",el.dataset.lang===lang));
+  body.scrollTop=0;
+}
+function wireConcierge(){
+  const pills=document.getElementById("lang-pills");if(!pills||pills._wired)return;pills._wired=1;
+  pills.querySelectorAll(".lang").forEach(el=>el.addEventListener("click",()=>renderConcierge(el.dataset.lang)));
+}
+function wireDials(){
+  document.querySelectorAll(".dial").forEach(d=>{if(d._wired)return;d._wired=1;
+    d.addEventListener("click",e=>{if(e.target.classList.contains("lvl")){d.querySelectorAll(".lvl").forEach(l=>l.classList.remove("on"));e.target.classList.add("on");}});});
+}
+
+/* ---------------- Guided demo tour ---------------- */
+const tourSteps=[
+  {v:"command",t:"Command Centre",d:"Your AI team's daily wins — revenue recovered, hours saved, no-shows down.",dur:5500},
+  {v:"copilot",t:"Practice Copilot",d:"Ask anything. It reasons across calls, diary, plans, recalls and payments at once.",dur:7000,a:()=>copSend("What's my biggest revenue leak right now?")},
+  {v:"patients",t:"Patient 360",d:"One brain per patient — every signal in one timeline, with the AI's next best action.",dur:6000},
+  {v:"patientexp",t:"Patient Experience",d:"What your patients feel — booking, reassurance, finance, post-op care and recall, all automatic and in their language.",dur:7500},
+  {v:"frontdesk",t:"AI Front Desk",d:"Every call answered 24/7. Missed calls recovered into booked appointments.",dur:5500},
+  {v:"recalls",t:"Recalls & Reactivation",d:"Risk-based win-backs that quietly refill the diary.",dur:5000},
+  {v:"treatment",t:"Treatment Plans",d:"Turning presented treatment into accepted treatment — £143k in follow-up.",dur:5000},
+  {v:"noshow",t:"No-show Shield",d:"Predict, prevent and back-fill empty chairs.",dur:5000},
+  {v:"revenue",t:"Revenue & Billing",d:"Collections, 0% finance and UK billing on autopilot.",dur:5000},
+  {v:"smartvisit",t:"Smart Visit",d:"One recording → note, plan, patient explainer, claim and follow-up. Nobody else chains all five.",dur:8500},
+  {v:"concierge",t:"Patient Concierge",d:"WhatsApp, voice, SMS and email in 30+ languages — your patients book, pay and get care in their own words, 24/7.",dur:9000,a:()=>cycleLangs()},
+  {v:"capital",t:"Enamel Capital",d:"Embedded finance — patient lending at the point of plan, plus practice working capital on predicted revenue.",dur:6500},
+  {v:"reform",t:"Membership & Plans",d:"Grow your in-house Dental Care Membership and turn more Invisalign enquiries into starts — pure private growth.",dur:6500},
+  {v:"autopilot",t:"Autopilot",d:"The autonomous opportunity engine: it finds, ranks and acts — with Sentinel QA grading every action.",dur:6500},
+  {v:"twin",t:"Digital Twin",d:"Move the levers and watch 12-month revenue, capacity and cashflow update before you commit a penny.",dur:7500,a:()=>{var s=document.getElementById("tw-private");if(s){s.value=70;twinUpdate();}}},
+  {v:"crm",t:"CRM & Data",d:"Full CRM parity — everything your current system does, plus an AI that runs it. Migrate in ~2 weeks.",dur:6500},
+  {v:"integrations",t:"Integrations",d:"PMS-agnostic overlay. You set the autonomy. Built for the UK, EU and beyond.",dur:6000}
+];
+let tourIdx=0,tourTimer=null,tourPaused=false,tourStepStart=0,tourRemaining=0,tourLangTimer=null;
+function tourProgress(dur){const f=document.getElementById("tour-prog");f.style.transition="none";f.style.width="0%";void f.offsetWidth;f.style.transition="width "+dur+"ms linear";f.style.width="100%";}
+function tourFreeze(){const f=document.getElementById("tour-prog");const w=getComputedStyle(f).width;f.style.transition="none";f.style.width=w;}
+function tourResumeBar(rem){const f=document.getElementById("tour-prog");void f.offsetWidth;f.style.transition="width "+rem+"ms linear";f.style.width="100%";}
+function startTour(){clearTimeout(tourTimer);if(tourLangTimer){clearInterval(tourLangTimer);tourLangTimer=null;}tourIdx=0;tourPaused=false;document.getElementById("tour-bar").classList.add("show");document.getElementById("tour-pause").textContent="⏸";runTourStep();}
+function runTourStep(){
+  if(tourLangTimer){clearInterval(tourLangTimer);tourLangTimer=null;}
+  if(tourIdx>=tourSteps.length)return endTour();
+  const s=tourSteps[tourIdx];
+  go(s.v);
+  document.getElementById("tour-step").textContent=(tourIdx+1)+" / "+tourSteps.length;
+  document.getElementById("tour-title").textContent=s.t;
+  document.getElementById("tour-desc").textContent=s.d;
+  if(s.a)setTimeout(()=>{try{s.a();}catch(e){}},650);
+  const dur=s.dur||6000;tourRemaining=dur;tourStepStart=Date.now();tourProgress(dur);
+  tourTimer=setTimeout(()=>{tourIdx++;runTourStep();},dur);
+}
+function tourPauseToggle(){
+  if(tourPaused){tourPaused=false;document.getElementById("tour-pause").textContent="⏸";tourStepStart=Date.now();tourResumeBar(tourRemaining);tourTimer=setTimeout(()=>{tourIdx++;runTourStep();},tourRemaining);}
+  else{tourPaused=true;document.getElementById("tour-pause").textContent="▶";clearTimeout(tourTimer);tourRemaining-=(Date.now()-tourStepStart);tourFreeze();if(tourLangTimer){clearInterval(tourLangTimer);tourLangTimer=null;}}
+}
+function tourNext(){clearTimeout(tourTimer);tourPaused=false;document.getElementById("tour-pause").textContent="⏸";tourIdx++;runTourStep();}
+function endTour(){
+  document.getElementById("tour-step").textContent="✓";
+  document.getElementById("tour-title").textContent="That's Enamel";
+  document.getElementById("tour-desc").textContent="The AI operating system for the rest of the world's dentists.";
+  const f=document.getElementById("tour-prog");f.style.transition="none";f.style.width="100%";
+  tourTimer=setTimeout(exitTour,5000);
+}
+function exitTour(){clearTimeout(tourTimer);if(tourLangTimer){clearInterval(tourLangTimer);tourLangTimer=null;}document.getElementById("tour-bar").classList.remove("show");tourPaused=false;}
+function cycleLangs(){const langs=["es","fr","pl","ar","en"];let i=0;if(tourLangTimer)clearInterval(tourLangTimer);tourLangTimer=setInterval(()=>{renderConcierge(langs[i%langs.length]);i++;},1450);}
+
+/* ---------------- Autopilot opportunity queue ---------------- */
+const oppQueue=[
+  {id:1,name:"Robert Hayes",act:"Call re: £6,800 implant-bridge plan (stalled 10d)",val:"£6,800",q:97},
+  {id:2,name:"Priya Patel",act:"Book single implant — replied to nudge",val:"£2,400",q:98},
+  {id:3,name:"Tom Fletcher",act:"Fill Fri 10:00 gap from the waitlist",val:"£85",q:95},
+  {id:4,name:"James O'Connor",act:"Reactivate — lapsed 14mo, high lifetime value",val:"£420/yr",q:93},
+  {id:5,name:"Sophie Turner",act:"Nudge 4 veneers — viewed before/afters twice",val:"£3,600",q:92},
+  {id:6,name:"Daniel Cole",act:"Send 0% finance — price-sensitive RCT + crown",val:"£1,400",q:94}
+];
+function qChip(q){var c=q>=95?"chip-good":q>=90?"chip-primary":"chip-warn";return '<span class="chip '+c+'">Sentinel '+q+'%</span>';}
+function renderOppQueue(){
+  var el=document.getElementById("opp-queue");if(!el)return;
+  el.innerHTML=oppQueue.map(function(o){return '<div class="list-row" id="opp-'+o.id+'">'+ava(o.name)+
+    '<div class="row-main"><div class="row-name">'+o.name+' · <span class="money">'+o.val+'</span></div><div class="row-sub">'+o.act+'</div><div style="margin-top:5px">'+qChip(o.q)+'</div></div>'+
+    '<div class="qbtns"><button class="q-approve" onclick="oppAction('+o.id+',true)">Approve</button><button class="btn-ghost q-skip" onclick="oppAction('+o.id+',false)">Skip</button></div></div>';}).join("");
+}
+var oppDone=142;
+function oppAction(id,ok){
+  var row=document.getElementById("opp-"+id);if(row)row.remove();
+  if(ok){oppDone++;var c=document.getElementById("opp-actioned");if(c)c.textContent=oppDone;}
+  if(document.querySelectorAll("#opp-queue .list-row").length===0){
+    document.getElementById("opp-queue").innerHTML='<p style="font-size:13px;color:var(--ink-soft);padding:16px 4px">Queue cleared ✓ Enamel keeps scanning the Patient 360 brain and will surface new opportunities as they appear.</p>';}
+}
+
+/* ---------------- Digital Twin ---------------- */
+function twinUpdate(){
+  var sat=document.getElementById("tw-sat");if(!sat)return;
+  var satOn=!sat.classList.contains("off");
+  var capOn=!document.getElementById("tw-cap").classList.contains("off");
+  var priv=+document.getElementById("tw-private").value;
+  var ns=+document.getElementById("tw-noshow").value;
+  var fee=+document.getElementById("tw-fee").value;
+  document.getElementById("tw-private-v").textContent=priv+"%";
+  document.getElementById("tw-noshow-v").textContent=ns+"%";
+  document.getElementById("tw-fee-v").textContent=(fee>0?"+":"")+fee+"%";
+  var base=1240000;
+  var delta=(satOn?42000:0)+(priv/100*180000)+(ns/100*100000)+(fee*8000)+(capOn?90000:0);
+  var proj=base+delta;
+  document.getElementById("tw-proj").textContent="£"+Math.round(proj).toLocaleString("en-GB");
+  document.getElementById("tw-delta").textContent=(delta>=0?"+":"")+"£"+Math.round(delta).toLocaleString("en-GB")+"/yr  ("+(delta>=0?"+":"")+(delta/base*100).toFixed(1)+"%)";
+  document.getElementById("tw-monthly").textContent="+£"+Math.round(delta/12).toLocaleString("en-GB")+"/mo";
+  document.getElementById("tw-util").textContent=Math.min(99,Math.round(87+ns*0.1+(satOn?3:0)))+"%";
+  document.getElementById("tw-payback").textContent=delta>0?"< 1 mo":"—";
+  var bar=document.getElementById("tw-bar-proj");
+  bar.style.width=Math.max(20,Math.min(100,proj/1772000*100))+"%";
+  bar.textContent="£"+(proj/1000000).toFixed(2)+"m";
+}
+
+/* ---------------- CRM parity ---------------- */
+const parityRows=[
+  ["Patient database & records","Unified <b>Patient 360</b> — clinical + financial + behavioural in one brain"],
+  ["Scheduling & diary","Live diary with autonomous <b>gap-fill</b> + no-show shield"],
+  ["Treatment planning & tracking","Plans tracked + an agent that <b>closes acceptance</b>"],
+  ["Recalls & reminders","Risk-based, multi-channel, self-escalating"],
+  ["Communications · SMS / email / WhatsApp / voice","One AI concierge across every channel, 30+ languages"],
+  ["Lead & enquiry pipeline","New-patient pipeline most PMS lack — captured &amp; worked"],
+  ["Marketing campaigns & segmentation","AI segments + personalised campaigns &amp; video"],
+  ["Reviews & reputation","Sentiment-gated review engine + service recovery"],
+  ["Payments, plans & collections","Auto balance-chasing, 0% finance, membership plans"],
+  ["Forms, consent & documents","Digital forms, e-consent, smart medical-history delta"],
+  ["Dashboards, KPIs & reporting","Live KPIs + ask-anything <b>Copilot</b> over your data"],
+  ["Multi-location / DSO","PMS-agnostic roll-up across mixed estates"]
+];
+function renderParity(){
+  var el=document.getElementById("parity-list");if(!el)return;
+  var ck='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>';
+  el.innerHTML=parityRows.map(function(r){return '<div class="parity-row"><div class="pk">'+ck+'</div><div><div class="pt">'+r[0]+'</div><div class="ps">'+r[1]+'</div></div></div>';}).join("");
+}
+
+/* ---------------- Patient Experience (patient POV) ---------------- */
+const pexpThread=[
+  {who:"them",t:"Hi, I think I've cracked a tooth — can I be seen?"},
+  {who:"us",t:"Hi Sarah 👋 So sorry to hear that! I can see you tomorrow at 9:30 with Dr. Mirza, or <b>today at 4:15</b> if it's painful. Which works?"},
+  {who:"them",t:"Today 4:15 please 🙏"},
+  {who:"us",t:"Booked ✓ Here's the address, parking and a quick 2-minute form so we're ready for you. Anything worrying you before you come in?"},
+  {who:"them",t:"A bit nervous about the cost honestly"},
+  {who:"us",t:"Totally understand — we'll explain everything first, and any treatment can be spread from <b>£29/month at 0%</b>. Nothing happens without your say-so. See you at 4:15 💙"},
+  {who:"day",t:"After your visit"},
+  {who:"us",t:"Lovely to see you, Sarah. Here's a simple summary of what we did and your options — tap to view. Hope it's feeling better already!"},
+  {who:"day",t:"Next morning"},
+  {who:"us",t:"Morning Sarah — how's the tooth today? Reply <b>1</b> = all good, <b>2</b> = still sore and we'll call you straight back."},
+  {who:"them",t:"1 — feels much better, thank you!"},
+  {who:"day",t:"6 months later"},
+  {who:"us",t:"Hi Sarah, you're due your check-up 🦷 Shall I book your usual Thursday with Dr. Mirza?"},
+  {who:"them",t:"Yes please 😊"},
+  {who:"us",t:"Done ✓ Thursday 2:30. If you have 10 seconds we'd love a quick review — it really helps the practice 💙"}
+];
+function renderPatientExp(){
+  const b=document.getElementById("pexp-body");if(!b)return;
+  b.innerHTML=pexpThread.map(function(m){return m.who==="day"?'<div class="wa-day">'+m.t+'</div>':'<div class="wa-msg wa-'+m.who+'">'+m.t+'</div>';}).join("");
+}
+
+/* ---------------- init ---------------- */
+renderBars();renderCalls();renderRecalls();renderPlans();renderRisks();renderFeed();renderBalances();renderCopilot();renderPatients360();renderConcierge("en");wireConcierge();wireDials();renderOppQueue();renderParity();twinUpdate();renderPatientExp();
+animateView(document.getElementById("view-command"));
+animateBars();animateGauge();
+setInterval(pushFeed,7000);
+</script>
+</body>
+</html>
